@@ -8,6 +8,7 @@ using CloudinaryDotNet.Actions;
 using KitTaoBao.Application.DTOs.Cart;
 using KitTaoBao.Application.DTOs.Settings;
 using KitTaoBao.Application.Interfaces;
+using KitTaoBao.Application.Options;
 using KitTaoBao.Domain.Constants;
 using KitTaoBao.Domain.Entities;
 using KitTaoBao.Domain.Enums;
@@ -105,31 +106,28 @@ public class CloudinaryService : ICloudinaryService
 
 public class VietQrService : IVietQrService
 {
-    private readonly VietQrSettings _settings;
+    private readonly PaymentOptions _payment;
 
-    public VietQrService(IOptions<VietQrSettings> options) => _settings = options.Value;
+    public VietQrService(IOptions<PaymentOptions> options) => _payment = options.Value;
 
     public string GenerateQrUrl(
         decimal amount,
         string transferContent,
-        string? bankBin = "970407",
-        string? accountNo = AppConstants.BankAccountNumber,
-        string? accountName = AppConstants.BankAccountName)
+        string? bankCode = null,
+        string? accountNo = null,
+        string? accountName = null)
     {
-        var bin = string.IsNullOrWhiteSpace(bankBin)
-            ? (string.IsNullOrWhiteSpace(_settings.BankId) ? "970407" : _settings.BankId)
-            : bankBin;
-        var account = string.IsNullOrWhiteSpace(accountNo)
-            ? (string.IsNullOrWhiteSpace(_settings.AccountNo) ? AppConstants.BankAccountNumber : _settings.AccountNo)
-            : accountNo;
-        var name = string.IsNullOrWhiteSpace(accountName)
-            ? (string.IsNullOrWhiteSpace(_settings.AccountName) ? AppConstants.BankAccountName : _settings.AccountName)
-            : accountName;
-        var template = string.IsNullOrWhiteSpace(_settings.Template) ? "compact2" : _settings.Template;
+        var bin = FirstNonEmpty(bankCode, _payment.BankCode);
+        var account = FirstNonEmpty(accountNo, _payment.AccountNumber);
+        var name = FirstNonEmpty(accountName, _payment.AccountName);
+        var template = string.IsNullOrWhiteSpace(_payment.Template) ? "compact2" : _payment.Template.Trim();
         var amountInt = (long)Math.Round(amount, 0, MidpointRounding.AwayFromZero);
 
         return $"https://img.vietqr.io/image/{bin}-{account}-{template}.png?amount={amountInt}&addInfo={Uri.EscapeDataString(transferContent)}&accountName={Uri.EscapeDataString(name)}";
     }
+
+    private static string FirstNonEmpty(string? preferred, string configured) =>
+        !string.IsNullOrWhiteSpace(preferred) ? preferred.Trim() : (configured ?? string.Empty).Trim();
 }
 
 public class CacheService : ICacheService

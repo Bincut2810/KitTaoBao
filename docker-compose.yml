@@ -42,12 +42,12 @@ services:
       Cloudinary__ApiKey: ${CLOUDINARY_API_KEY:-}
       Cloudinary__ApiSecret: ${CLOUDINARY_API_SECRET:-}
       Cloudinary__Folder: ${CLOUDINARY_FOLDER:-kittaobao}
-      VietQr__BankId: ${VIETQR_BANK_ID:-970407}
-      VietQr__AccountNo: ${VIETQR_ACCOUNT_NO:-1116012007}
-      VietQr__AccountName: ${VIETQR_ACCOUNT_NAME:-A Lang Duc Manh}
-      VietQr__Template: ${VIETQR_TEMPLATE:-compact2}
-      Bank__AccountNumber: ${VIETQR_ACCOUNT_NO:-1116012007}
-      Bank__AccountName: ${VIETQR_ACCOUNT_NAME:-A Lang Duc Manh}
+      Payment__BankCode: ${PAYMENT_BANK_CODE:-970407}
+      Payment__BankName: ${PAYMENT_BANK_NAME:-Techcombank}
+      Payment__AccountNumber: ${PAYMENT_ACCOUNT_NUMBER:-1116012007}
+      Payment__AccountName: ${PAYMENT_ACCOUNT_NAME:-A Lang Duc Manh}
+      Payment__Currency: ${PAYMENT_CURRENCY:-VND}
+      Payment__Template: ${PAYMENT_TEMPLATE:-compact2}
       Serilog__MinimumLevel__Default: ${LOG_LEVEL:-Information}
       Analytics__GoogleAnalyticsId: ${GA_MEASUREMENT_ID:-}
       Analytics__FacebookPixelId: ${FB_PIXEL_ID:-}

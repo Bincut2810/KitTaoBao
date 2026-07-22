@@ -3,12 +3,14 @@ using AutoMapper;
 using FluentValidation;
 using KitTaoBao.Application.DTOs.Orders;
 using KitTaoBao.Application.Interfaces;
+using KitTaoBao.Application.Options;
 using KitTaoBao.Domain.Common;
 using KitTaoBao.Domain.Constants;
 using KitTaoBao.Domain.Entities;
 using KitTaoBao.Domain.Enums;
 using KitTaoBao.Domain.Interfaces.Repositories;
 using MediatR;
+using Microsoft.Extensions.Options;
 
 namespace KitTaoBao.Application.Features.Orders.Commands;
 
@@ -52,19 +54,22 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Res
     private readonly IVietQrService _vietQrService;
     private readonly IAuditService _auditService;
     private readonly IMapper _mapper;
+    private readonly PaymentOptions _payment;
 
     public CreateOrderCommandHandler(
         IUnitOfWork unitOfWork,
         ISettingsService settingsService,
         IVietQrService vietQrService,
         IAuditService auditService,
-        IMapper mapper)
+        IMapper mapper,
+        IOptions<PaymentOptions> paymentOptions)
     {
         _unitOfWork = unitOfWork;
         _settingsService = settingsService;
         _vietQrService = vietQrService;
         _auditService = auditService;
         _mapper = mapper;
+        _payment = paymentOptions.Value;
     }
 
     public async Task<Result<OrderDetailDto>> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
@@ -184,9 +189,9 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Res
             TransferContent = transferContent,
             Status = PaymentStatus.Pending,
             VietQrUrl = vietQrUrl,
-            BankName = AppConstants.BankName,
-            AccountNumber = AppConstants.BankAccountNumber,
-            AccountName = AppConstants.BankAccountName
+            BankName = _payment.BankName,
+            AccountNumber = _payment.AccountNumber,
+            AccountName = _payment.AccountName
         };
 
         order.Payments.Add(payment);

@@ -1,21 +1,27 @@
 using KitTaoBao.Application.DTOs.Settings;
 using KitTaoBao.Application.Features.Settings.Commands;
 using KitTaoBao.Application.Features.Settings.Queries;
+using KitTaoBao.Application.Options;
 using KitTaoBao.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
 
 namespace KitTaoBao.Web.Areas.Admin.Pages;
 
 public class SettingsModel : PageModel
 {
     private readonly ISender _sender;
+    private readonly PaymentOptions _payment;
 
-    public SettingsModel(ISender sender)
+    public SettingsModel(ISender sender, IOptions<PaymentOptions> paymentOptions)
     {
         _sender = sender;
+        _payment = paymentOptions.Value;
     }
+
+    public PaymentOptions Payment => _payment;
 
     public List<SystemSettingDto> SystemSettings { get; private set; } = new();
 

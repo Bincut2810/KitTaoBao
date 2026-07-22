@@ -10,11 +10,6 @@ public static class AppConstants
     public const string DefaultAdminFullName = "KitTaoBao Admin";
     public const string DefaultAdminPassword = "Admin@123456";
 
-    public const string BankName = "Techcombank";
-    public const string BankAccountNumber = "1116012007";
-    public const string BankAccountName = "A Lang Duc Manh";
-    public const string BankShortName = "TCB";
-
     public const string CurrencyCode = "VND";
     public const string DefaultLocale = "vi-VN";
     public const string DefaultTimeZone = "SE Asia Standard Time";

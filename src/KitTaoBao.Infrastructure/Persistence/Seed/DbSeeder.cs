@@ -125,7 +125,7 @@ public static class DbSeeder
                 new Faq
                 {
                     Question = "Thanh toán bằng cách nào?",
-                    Answer = "Chuyển khoản Techcombank theo VietQR trên trang thanh toán, nội dung chuyển khoản đúng định dạng KITTB-{MãĐơn}.",
+                    Answer = "Chuyển khoản theo VietQR trên trang thanh toán, nội dung chuyển khoản đúng định dạng KITTB-{MãĐơn}.",
                     SortOrder = 5,
                     IsActive = true
                 },

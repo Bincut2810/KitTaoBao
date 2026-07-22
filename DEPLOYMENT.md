@@ -66,8 +66,11 @@
 | `Cloudinary__ApiKey` | from Cloudinary |
 | `Cloudinary__ApiSecret` | from Cloudinary |
 | `Admin__Password` | **Required** on first Production seed |
-| `VietQr__AccountNo` / `VietQr__AccountName` | bank QR |
-| `Bank__AccountNumber` / `Bank__AccountName` | display on payment page |
+| `Payment__BankCode` | VietQR bank BIN (e.g. `970407`) |
+| `Payment__BankName` | Display bank name |
+| `Payment__AccountNumber` | Receiving account number |
+| `Payment__AccountName` | Account holder name |
+| `Payment__Currency` | e.g. `VND` |
 | `PORT` | Injected by Render (entrypoint binds `0.0.0.0:$PORT`) |
 
 Optional: `Analytics__GoogleAnalyticsId`, `Analytics__FacebookPixelId`, `AllowedHosts`.

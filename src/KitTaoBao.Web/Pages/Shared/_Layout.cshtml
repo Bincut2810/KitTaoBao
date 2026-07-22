@@ -3,7 +3,9 @@
 @inject ICartService CartService
 @inject ISettingsService SettingsService
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject Microsoft.Extensions.Options.IOptions<KitTaoBao.Application.Options.PaymentOptions> PaymentOptionsAccessor
 @{
+    var paymentOptions = PaymentOptionsAccessor.Value;
     var cart = await CartService.GetCartAsync();
     var announcementEnabled = await SettingsService.GetAsync("announcement.enabled", true);
     var announcementText = await SettingsService.GetAsync("announcement.text", "Đặt cọc 50% · Giao hàng toàn quốc · Hỗ trợ Zalo 24/7");
@@ -126,8 +128,8 @@
                     <h4>Liên hệ</h4>
                     <p>Hotline: @contactPhone</p>
                     <p>Email: @contactEmail</p>
-                    <p>Ngân hàng: @AppConstants.BankName</p>
-                    <p>STK: @AppConstants.BankAccountNumber — @AppConstants.BankAccountName</p>
+                    <p>Ngân hàng: @paymentOptions.BankName</p>
+                    <p>STK: @paymentOptions.AccountNumber — @paymentOptions.AccountName</p>
                 </div>
             </div>
             <div class="footer-bottom">

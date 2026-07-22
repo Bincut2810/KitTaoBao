@@ -1,4 +1,5 @@
 using KitTaoBao.Application.Interfaces;
+using KitTaoBao.Application.Options;
 using KitTaoBao.Domain.Interfaces.Repositories;
 using KitTaoBao.Infrastructure.Options;
 using KitTaoBao.Infrastructure.Persistence;
@@ -16,8 +17,7 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<CloudinarySettings>(configuration.GetSection(CloudinarySettings.SectionName));
-        services.Configure<VietQrSettings>(configuration.GetSection(VietQrSettings.SectionName));
-        services.Configure<BankSettings>(configuration.GetSection(BankSettings.SectionName));
+        services.Configure<PaymentOptions>(configuration.GetSection(PaymentOptions.SectionName));
         services.Configure<AppSettings>(configuration.GetSection(AppSettings.SectionName));
         services.Configure<AnalyticsSettings>(configuration.GetSection(AnalyticsSettings.SectionName));
 

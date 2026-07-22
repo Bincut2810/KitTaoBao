@@ -35,20 +35,18 @@ services:
         sync: false
       - key: Cloudinary__Folder
         value: kittaobao
-      - key: VietQr__BankId
+      - key: Payment__BankCode
         value: "970407"
-      - key: VietQr__AccountNo
-        sync: false
-      - key: VietQr__AccountName
-        sync: false
-      - key: VietQr__Template
-        value: compact2
-      - key: Bank__BankName
+      - key: Payment__BankName
         value: Techcombank
-      - key: Bank__AccountNumber
+      - key: Payment__AccountNumber
         sync: false
-      - key: Bank__AccountName
+      - key: Payment__AccountName
         sync: false
+      - key: Payment__Currency
+        value: VND
+      - key: Payment__Template
+        value: compact2
       - key: Admin__Password
         sync: false
       - key: Analytics__GoogleAnalyticsId

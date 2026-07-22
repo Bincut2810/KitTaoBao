@@ -65,14 +65,14 @@
                         </div>
                         <div class="divider-gold"></div>
                         <div style="text-align:left;">
-                            <div class="detail-row"><span>Ngân hàng</span><span class="fw-600">@(payment?.BankName ?? "Techcombank")</span></div>
+                            <div class="detail-row"><span>Ngân hàng</span><span class="fw-600">@(payment?.BankName)</span></div>
                             <div class="detail-row">
                                 <span>Số tài khoản</span>
-                                <span class="fw-600 flex items-center gap-2">@(payment?.AccountNumber ?? "1116012007")
-                                    <button type="button" class="text-gold" style="background:none;border:none;" data-copy="@(payment?.AccountNumber ?? "1116012007")" title="Sao chép">⧉</button>
+                                <span class="fw-600 flex items-center gap-2">@(payment?.AccountNumber)
+                                    <button type="button" class="text-gold" style="background:none;border:none;" data-copy="@(payment?.AccountNumber)" title="Sao chép">⧉</button>
                                 </span>
                             </div>
-                            <div class="detail-row"><span>Chủ tài khoản</span><span class="fw-600">@(payment?.AccountName ?? "A LANG DUC MANH")</span></div>
+                            <div class="detail-row"><span>Chủ tài khoản</span><span class="fw-600">@(payment?.AccountName)</span></div>
                             <div class="detail-row">
                                 <span>Nội dung chuyển khoản</span>
                                 <span class="fw-600 flex items-center gap-2 text-gold">@(payment?.TransferContent ?? $"KITTB-{order.OrderNumber}")

@@ -125,10 +125,12 @@
 
     <div class="tab-panel" data-tab-panel="bank">
         <div class="card card-pad">
-            <p class="form-hint mb-3">Thông tin ngân hàng được cấu hình cố định trong hệ thống, dùng để tạo mã VietQR cho mọi đơn hàng.</p>
-            <div class="detail-row"><span>Ngân hàng</span><span class="fw-600">@KitTaoBao.Domain.Constants.AppConstants.BankName</span></div>
-            <div class="detail-row"><span>Số tài khoản</span><span class="fw-600">@KitTaoBao.Domain.Constants.AppConstants.BankAccountNumber</span></div>
-            <div class="detail-row"><span>Tên tài khoản</span><span class="fw-600">@KitTaoBao.Domain.Constants.AppConstants.BankAccountName</span></div>
+            <p class="form-hint mb-3">Thông tin ngân hàng lấy từ cấu hình <code>Payment</code> (biến môi trường Payment__*). Dùng để tạo mã VietQR cho mọi đơn hàng.</p>
+            <div class="detail-row"><span>Mã ngân hàng (BIN)</span><span class="fw-600">@Model.Payment.BankCode</span></div>
+            <div class="detail-row"><span>Ngân hàng</span><span class="fw-600">@Model.Payment.BankName</span></div>
+            <div class="detail-row"><span>Số tài khoản</span><span class="fw-600">@Model.Payment.AccountNumber</span></div>
+            <div class="detail-row"><span>Tên tài khoản</span><span class="fw-600">@Model.Payment.AccountName</span></div>
+            <div class="detail-row"><span>Đơn vị tiền</span><span class="fw-600">@Model.Payment.Currency</span></div>
         </div>
     </div>
 
