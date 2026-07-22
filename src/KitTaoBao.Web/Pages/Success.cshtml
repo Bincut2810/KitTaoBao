@@ -1,0 +1,27 @@
+@page "/success"
+@model KitTaoBao.Web.Pages.SuccessModel
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<section class="section-lg" style="padding-top:8rem;">
+    <div class="container text-center" style="max-width:640px;">
+        <div class="avatar-ring mx-auto" style="width:72px;height:72px;font-size:1.75rem;">✓</div>
+        <h1 class="display-1 mt-4">Cảm ơn bạn!</h1>
+        <p class="lead mt-3">
+            Chúng tôi đã nhận được thông tin chuyển khoản của bạn
+            @if (!string.IsNullOrWhiteSpace(Model.OrderNumber))
+            {
+                <text> cho đơn hàng <strong class="text-gold">@Model.OrderNumber</strong></text>
+            }
+            . Đội ngũ KitTaoBao sẽ xác nhận thanh toán trong thời gian sớm nhất.
+        </p>
+        <div class="hero-cta mt-5" style="justify-content:center;">
+            @if (!string.IsNullOrWhiteSpace(Model.OrderNumber))
+            {
+                <a href="/track?orderNumber=@Model.OrderNumber" class="btn btn-gold">Theo dõi đơn hàng</a>
+            }
+            <a href="/products" class="btn btn-outline">Tiếp tục mua sắm</a>
+        </div>
+    </div>
+</section>

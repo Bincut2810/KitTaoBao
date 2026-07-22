@@ -1,0 +1,76 @@
+@using KitTaoBao.Application.Interfaces
+@inject ICurrentAdminService CurrentAdmin
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var adminName = string.IsNullOrWhiteSpace(CurrentAdmin.FullName) ? CurrentAdmin.Email : CurrentAdmin.FullName;
+    var currentPath = Context.Request.Path.Value ?? "/";
+    bool IsActive(string path) => currentPath.StartsWith(path, StringComparison.OrdinalIgnoreCase);
+    var csrfTokens = Antiforgery.GetAndStoreTokens(Context);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@csrfTokens.RequestToken" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@ViewData["Title"] · KitTaoBao Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div id="flash-data" data-success="@TempData["Success"]" data-error="@TempData["Error"]" style="display:none"></div>
+
+    <div class="admin-shell">
+        <div id="admin-overlay" class="admin-overlay"></div>
+        <aside id="admin-sidebar" class="admin-sidebar">
+            <div class="admin-sidebar-header">
+                <span class="brand-mark" style="font-size:1.3rem">Kit<span>Tao</span>Bao</span>
+                <span class="brand-sub">Admin Console</span>
+            </div>
+            <nav class="admin-nav">
+                <a href="/admin" class="@(currentPath.Equals("/admin", StringComparison.OrdinalIgnoreCase) ? "active" : "")">📊 Tổng quan</a>
+                <div class="admin-nav-label">Kinh doanh</div>
+                <a href="/admin/products" class="@(IsActive("/admin/products") ? "active" : "")">🛍️ Sản phẩm</a>
+                <a href="/admin/categories" class="@(IsActive("/admin/categories") ? "active" : "")">🗂️ Danh mục</a>
+                <a href="/admin/orders" class="@(IsActive("/admin/orders") ? "active" : "")">📦 Đơn hàng</a>
+                <a href="/admin/orders/kanban" class="@(currentPath.Contains("/kanban", StringComparison.OrdinalIgnoreCase) ? "active" : "")">🧭 Kanban đơn hàng</a>
+                <a href="/admin/payments" class="@(IsActive("/admin/payments") ? "active" : "")">💳 Thanh toán</a>
+                <a href="/admin/customers" class="@(IsActive("/admin/customers") ? "active" : "")">👤 Khách hàng</a>
+                <div class="admin-nav-label">Nội dung</div>
+                <a href="/admin/banners" class="@(IsActive("/admin/banners") ? "active" : "")">🖼️ Banner</a>
+                <a href="/admin/faqs" class="@(IsActive("/admin/faqs") ? "active" : "")">❓ FAQ</a>
+                <a href="/admin/settings" class="@(IsActive("/admin/settings") ? "active" : "")">⚙️ Cài đặt</a>
+                <div class="admin-nav-label">Tài khoản</div>
+                <a href="/admin/logout">🚪 Đăng xuất</a>
+                <a href="/" target="_blank">🔗 Xem website</a>
+            </nav>
+        </aside>
+
+        <div class="admin-main">
+            <div class="admin-topbar">
+                <div class="flex items-center gap-3">
+                    <button type="button" id="admin-sidebar-open" class="icon-btn hamburger" aria-label="Mở menu">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    </button>
+                    <span class="eyebrow">@ViewData["Title"]</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="avatar-ring">@((adminName ?? "A").Substring(0,1).ToUpper())</div>
+                    <span class="text-sm">@adminName</span>
+                </div>
+            </div>
+            <div class="admin-content">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,50 @@
+@page
+@model KitTaoBao.Web.Areas.Admin.Pages.LoginModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập quản trị · KitTaoBao Admin</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh; padding:1.5rem; background:radial-gradient(circle at 20% 10%, rgba(198,167,94,.10), transparent 55%), var(--color-bg);">
+    <div class="card card-pad" style="max-width:420px; width:100%;">
+        <div class="text-center mb-5">
+            <span class="brand-mark" style="font-size:1.75rem;">Kit<span>Tao</span>Bao</span>
+            <p class="text-muted text-sm mt-2">Admin Console</p>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger mb-4"><span>⚠️</span><span>@Model.ErrorMessage</span></div>
+        }
+
+        <form method="post">
+            <div class="field">
+                <label>Email</label>
+                <input type="email" class="input" asp-for="Email" placeholder="admin@kittaobao.com" autofocus />
+            </div>
+            <div class="field">
+                <label>Mật khẩu</label>
+                <input type="password" class="input" asp-for="Password" placeholder="••••••••" />
+            </div>
+            <label class="flex items-center gap-2 text-sm text-muted" style="cursor:pointer;">
+                <input type="checkbox" asp-for="RememberMe" style="width:auto;" />
+                Ghi nhớ đăng nhập
+            </label>
+            <button type="submit" class="btn btn-gold btn-block mt-4">Đăng nhập</button>
+        </form>
+
+        <p class="text-center text-muted text-sm mt-5">
+            <a href="/" class="link-gold">← Về trang KitTaoBao</a>
+        </p>
+    </div>
+</body>
+</html>

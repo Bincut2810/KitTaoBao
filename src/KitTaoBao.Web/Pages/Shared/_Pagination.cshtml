@@ -1,0 +1,33 @@
+@model KitTaoBao.Web.Common.PaginationViewModel
+@if (Model.TotalPages > 1)
+{
+    var current = Math.Max(1, Model.PageNumber);
+    var total = Model.TotalPages;
+    var start = Math.Max(1, current - 2);
+    var end = Math.Min(total, current + 2);
+
+    <nav class="pagination" aria-label="Điều hướng trang">
+        <a href="@Model.UrlFor(current - 1)" class="@(current <= 1 ? "disabled" : "")" aria-label="Trang trước">&laquo;</a>
+        @if (start > 1)
+        {
+            <a href="@Model.UrlFor(1)">1</a>
+            @if (start > 2)
+            {
+                <span>…</span>
+            }
+        }
+        @for (var i = start; i <= end; i++)
+        {
+            <a href="@Model.UrlFor(i)" class="@(i == current ? "active" : "")">@i</a>
+        }
+        @if (end < total)
+        {
+            @if (end < total - 1)
+            {
+                <span>…</span>
+            }
+            <a href="@Model.UrlFor(total)">@total</a>
+        }
+        <a href="@Model.UrlFor(current + 1)" class="@(current >= total ? "disabled" : "")" aria-label="Trang sau">&raquo;</a>
+    </nav>
+}

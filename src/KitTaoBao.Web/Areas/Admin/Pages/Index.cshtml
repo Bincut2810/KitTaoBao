@@ -1,0 +1,98 @@
+@page
+@model KitTaoBao.Web.Areas.Admin.Pages.IndexModel
+@{
+    var stats = Model.Stats;
+    var maxBar = new[] { stats.PendingPaymentOrders, stats.WaitingConfirmationOrders, stats.ProcessingOrders, stats.CompletedOrders, stats.CancelledOrders }.DefaultIfEmpty(0).Max();
+    int BarHeight(int value) => maxBar <= 0 ? 4 : Math.Max(4, (int)(value / (double)maxBar * 160));
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Chào mừng trở lại</span>
+        <h2 class="display-3">Tổng quan hoạt động</h2>
+    </div>
+    <a href="/admin/orders" class="btn btn-outline btn-sm">Xem tất cả đơn hàng</a>
+</div>
+
+<div class="grid grid-4">
+    <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-label">Tổng đơn hàng</div>
+        <div class="stat-value">@stats.TotalOrders</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Doanh thu (hoàn tất)</div>
+        <div class="stat-value" style="font-size:1.5rem;">@stats.TotalRevenue.ToVnd()</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-label">Khách hàng</div>
+        <div class="stat-value">@stats.TotalCustomers</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🛍️</div>
+        <div class="stat-label">Sản phẩm</div>
+        <div class="stat-value">@stats.TotalProducts</div>
+    </div>
+</div>
+
+<div class="grid" style="grid-template-columns: 1.3fr 1fr; gap:1.5rem; margin-top:1.5rem; align-items:flex-start;">
+    <div class="card card-pad">
+        <h3 class="display-3 mb-4" style="font-size:1.1rem;">Đơn hàng gần đây</h3>
+        @if (stats.RecentOrders.Count == 0)
+        {
+            <div class="empty-state">Chưa có đơn hàng nào.</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Trạng thái</th>
+                            <th>Giá trị</th>
+                            <th>Ngày đặt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in stats.RecentOrders)
+                        {
+                            <tr>
+                                <td><a href="/admin/orders/details/@order.Id" class="link-gold">#@order.OrderNumber</a></td>
+                                <td>@order.CustomerName</td>
+                                <td><span class="badge @order.Status.BadgeClass()">@order.Status.DisplayName()</span></td>
+                                <td class="fw-600">@order.TotalAmount.ToVnd()</td>
+                                <td class="text-muted">@order.CreatedAt.ToVnDate()</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="card card-pad">
+        <h3 class="display-3 mb-4" style="font-size:1.1rem;">Phân bổ trạng thái</h3>
+        <div class="bar-chart">
+            <div class="bar" style="height:@(BarHeight(stats.PendingPaymentOrders))px;"><span>@stats.PendingPaymentOrders</span></div>
+            <div class="bar" style="height:@(BarHeight(stats.WaitingConfirmationOrders))px;"><span>@stats.WaitingConfirmationOrders</span></div>
+            <div class="bar" style="height:@(BarHeight(stats.ProcessingOrders))px;"><span>@stats.ProcessingOrders</span></div>
+            <div class="bar" style="height:@(BarHeight(stats.CompletedOrders))px;"><span>@stats.CompletedOrders</span></div>
+            <div class="bar" style="height:@(BarHeight(stats.CancelledOrders))px;"><span>@stats.CancelledOrders</span></div>
+        </div>
+        <div class="bar-chart-labels">
+            <span>Chờ TT</span>
+            <span>Chờ xác nhận</span>
+            <span>Đang xử lý</span>
+            <span>Hoàn tất</span>
+            <span>Đã hủy</span>
+        </div>
+
+        <div class="mt-5">
+            <a href="/admin/orders/kanban" class="btn btn-outline btn-block btn-sm">Xem Kanban đơn hàng</a>
+        </div>
+    </div>
+</div>

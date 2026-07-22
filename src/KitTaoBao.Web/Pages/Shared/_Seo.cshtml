@@ -1,0 +1,25 @@
+@{
+    var title = ViewData["Title"] as string ?? "KitTaoBao";
+    var siteName = ViewData["SiteName"] as string ?? "KitTaoBao";
+    var fullTitle = title == siteName ? title : $"{title} · {siteName}";
+    var description = ViewData["MetaDescription"] as string
+        ?? "KitTaoBao — dịch vụ order Taobao cao cấp, minh bạch, không cần tài khoản. Đặt cọc 50%, theo dõi đơn hàng dễ dàng.";
+    var keywords = ViewData["MetaKeywords"] as string ?? "order taobao, mua hộ taobao, kittaobao, order hộ trung quốc";
+    var ogImage = ViewData["OgImage"] as string ?? "/images/og-cover.jpg";
+    var canonical = ViewData["CanonicalUrl"] as string ?? $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";
+}
+<title>@fullTitle</title>
+<meta name="description" content="@description" />
+<meta name="keywords" content="@keywords" />
+<link rel="canonical" href="@canonical" />
+<meta name="robots" content="index, follow" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="@fullTitle" />
+<meta property="og:description" content="@description" />
+<meta property="og:image" content="@ogImage" />
+<meta property="og:url" content="@canonical" />
+<meta property="og:site_name" content="@siteName" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="@fullTitle" />
+<meta name="twitter:description" content="@description" />
+<meta name="theme-color" content="#0a0a0a" />

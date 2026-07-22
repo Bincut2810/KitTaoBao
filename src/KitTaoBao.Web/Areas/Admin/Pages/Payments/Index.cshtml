@@ -1,0 +1,84 @@
+@page
+@model KitTaoBao.Web.Areas.Admin.Pages.Payments.IndexModel
+@{
+    var pagination = new KitTaoBao.Web.Common.PaginationViewModel
+    {
+        PageNumber = Model.Payments.PageNumber,
+        TotalPages = Model.Payments.TotalPages,
+        Path = "/admin/payments",
+        BaseQuery = $"status={Model.Status}"
+    };
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Tài chính</span>
+        <h2 class="display-3">Thanh toán</h2>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <select name="Status" class="select" data-autosubmit>
+        <option value="">Tất cả trạng thái</option>
+        @foreach (var status in Enum.GetValues<KitTaoBao.Domain.Enums.PaymentStatus>())
+        {
+            <option value="@status" selected="@(status == Model.Status)">@status.DisplayName()</option>
+        }
+    </select>
+</form>
+
+@if (Model.Payments.Items.Count == 0)
+{
+    <div class="empty-state">Chưa có giao dịch thanh toán nào.</div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Số tiền</th>
+                    <th>Nội dung CK</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th>Ảnh CK</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var payment in Model.Payments.Items)
+                {
+                    <tr>
+                        <td><a href="/admin/orders/details/@payment.OrderId" class="link-gold">#@payment.OrderNumber</a></td>
+                        <td class="fw-600">@payment.Amount.ToVnd()</td>
+                        <td class="text-muted">@payment.TransferContent</td>
+                        <td><span class="badge @payment.Status.BadgeClass()">@payment.Status.DisplayName()</span></td>
+                        <td class="text-muted">@payment.CreatedAt.ToVnDate()</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(payment.ScreenshotUrl))
+                            {
+                                <a href="@payment.ScreenshotUrl" target="_blank" rel="noopener" class="link-gold">Xem ảnh</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td class="text-right">
+                            @if (payment.Status == KitTaoBao.Domain.Enums.PaymentStatus.AwaitingConfirmation)
+                            {
+                                <form method="post" asp-page-handler="Confirm" asp-route-orderId="@payment.OrderId" asp-route-status="@Model.Status" asp-route-p="@Model.PageNumber" data-confirm="Xác nhận đã nhận thanh toán này?">
+                                    <button type="submit" class="btn btn-outline btn-sm">Xác nhận</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-5">
+        <partial name="_Pagination" model="pagination" />
+    </div>
+}

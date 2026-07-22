@@ -1,0 +1,91 @@
+@page
+@model KitTaoBao.Web.Areas.Admin.Pages.Orders.IndexModel
+@{
+    var pagination = new KitTaoBao.Web.Common.PaginationViewModel
+    {
+        PageNumber = Model.Orders.PageNumber,
+        TotalPages = Model.Orders.TotalPages,
+        Path = "/admin/orders",
+        BaseQuery = $"search={Uri.EscapeDataString(Model.Search ?? string.Empty)}&status={Model.Status}"
+    };
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Bán hàng</span>
+        <h2 class="display-3">Đơn hàng</h2>
+    </div>
+    <div class="flex gap-2">
+        <a href="/admin/orders/kanban" class="btn btn-outline btn-sm">Xem Kanban</a>
+        <a href="/admin/orders?handler=Export&search=@Model.Search&status=@Model.Status" class="btn btn-outline btn-sm">⬇ Xuất CSV</a>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="Search" class="input" placeholder="Mã đơn, tên, SĐT..." value="@Model.Search" style="max-width:220px;" />
+    <select name="Status" class="select" data-autosubmit>
+        <option value="">Tất cả trạng thái</option>
+        @foreach (var status in Enum.GetValues<KitTaoBao.Domain.Enums.OrderStatus>())
+        {
+            <option value="@status" selected="@(status == Model.Status)">@status.DisplayName()</option>
+        }
+    </select>
+    <input type="date" name="FromDate" class="input" value="@Model.FromDate?.ToString("yyyy-MM-dd")" style="max-width:160px;" />
+    <input type="date" name="ToDate" class="input" value="@Model.ToDate?.ToString("yyyy-MM-dd")" style="max-width:160px;" />
+    <button type="submit" class="btn btn-outline btn-sm">Lọc</button>
+</form>
+
+@if (Model.Orders.Items.Count == 0)
+{
+    <div class="empty-state">Không có đơn hàng phù hợp.</div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>SP</th>
+                    <th>Tổng tiền</th>
+                    <th>Đặt cọc</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày đặt</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.Orders.Items)
+                {
+                    <tr>
+                        <td><a href="/admin/orders/details/@order.Id" class="link-gold">#@order.OrderNumber</a></td>
+                        <td>
+                            <div class="fw-600">@order.CustomerName</div>
+                            <div class="text-muted text-sm">@order.CustomerPhone</div>
+                        </td>
+                        <td>@order.ItemCount</td>
+                        <td class="fw-600">@order.TotalAmount.ToVnd()</td>
+                        <td>@order.DepositAmount.ToVnd()</td>
+                        <td><span class="badge @order.Status.BadgeClass()">@order.Status.DisplayName()</span></td>
+                        <td class="text-muted">@order.CreatedAt.ToVnDate()</td>
+                        <td class="text-right">
+                            <div class="flex items-center gap-2 justify-end">
+                                @if (order.Status == KitTaoBao.Domain.Enums.OrderStatus.WaitingConfirmation)
+                                {
+                                    <form method="post" asp-page-handler="ConfirmPayment" asp-route-id="@order.Id" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-p="@Model.PageNumber" data-confirm="Xác nhận đã nhận thanh toán đặt cọc?">
+                                        <button type="submit" class="btn btn-outline btn-sm">Xác nhận TT</button>
+                                    </form>
+                                }
+                                <a href="/admin/orders/details/@order.Id" class="btn btn-ghost btn-sm">Chi tiết</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-5">
+        <partial name="_Pagination" model="pagination" />
+    </div>
+}

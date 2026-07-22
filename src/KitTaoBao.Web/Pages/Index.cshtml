@@ -1,0 +1,139 @@
+﻿@page "/"
+@model IndexModel
+@{
+    ViewData["Title"] = "KitTaoBao — Order Taobao cao cấp";
+    var heroBanner = Model.Homepage.Banners.FirstOrDefault();
+    var heroImage = heroBanner?.ImageUrl ?? "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1800&q=80";
+}
+
+<section class="hero">
+    <div class="hero-bg" style="background-image:url('@heroImage')"></div>
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <span class="eyebrow">Order Taobao · Tmall · 1688 cao cấp</span>
+        <h1 class="hero-brand">Kit<span class="accent">Tao</span>Bao</h1>
+        <p class="lead">
+            @(heroBanner?.Subtitle ?? "Chọn sản phẩm bạn thích, đặt cọc 50%, chúng tôi mua hàng và vận chuyển về Việt Nam. Không cần tài khoản, minh bạch từng bước.")
+        </p>
+        <div class="hero-cta">
+            <a href="/products" class="btn btn-gold">Khám phá sản phẩm</a>
+            <a href="/track" class="btn btn-outline">Tra cứu đơn hàng</a>
+        </div>
+    </div>
+    <div class="scroll-cue">
+        <span>Cuộn xuống</span>
+        <span class="line"></span>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-title-row">
+            <div>
+                <span class="eyebrow">Quy trình</span>
+                <h2 class="display-2">Đặt hàng chỉ với 4 bước</h2>
+            </div>
+        </div>
+        <div class="steps-grid">
+            <div class="step-item fade-in">
+                <span class="step-num">01</span>
+                <h4>Chọn sản phẩm</h4>
+                <p>Duyệt danh mục và chọn sản phẩm order từ Taobao, Tmall, 1688 mà bạn yêu thích.</p>
+            </div>
+            <div class="step-item fade-in">
+                <span class="step-num">02</span>
+                <h4>Đặt cọc 50%</h4>
+                <p>Thanh toán tiền cọc qua VietQR — nhanh chóng, an toàn, có mã đơn hàng riêng.</p>
+            </div>
+            <div class="step-item fade-in">
+                <span class="step-num">03</span>
+                <h4>KitTaoBao mua hàng</h4>
+                <p>Chúng tôi mua hàng thay bạn và vận chuyển quốc tế về Việt Nam.</p>
+            </div>
+            <div class="step-item fade-in">
+                <span class="step-num">04</span>
+                <h4>Nhận hàng</h4>
+                <p>Thanh toán phần còn lại và nhận hàng tận tay. Theo dõi mọi lúc bằng mã đơn.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model.Categories.Count > 0)
+{
+    <section class="section" style="background:var(--color-surface); border-top:1px solid var(--color-line-soft); border-bottom:1px solid var(--color-line-soft);">
+        <div class="container">
+            <div class="section-title-row">
+                <div>
+                    <span class="eyebrow">Danh mục</span>
+                    <h2 class="display-2">Khám phá theo danh mục</h2>
+                </div>
+                <a href="/categories" class="link-gold">Xem tất cả danh mục →</a>
+            </div>
+            <div class="grid grid-4">
+                @foreach (var category in Model.Categories.Take(8))
+                {
+                    <a href="/products?categoryId=@category.Id" class="card card-hover" style="overflow:hidden;">
+                        <div class="product-media" style="aspect-ratio:1;">
+                            <img src="@(category.ImageUrl ?? "https://picsum.photos/seed/" + category.Slug + "/500/500")" alt="@category.Name" loading="lazy" />
+                        </div>
+                        <div class="product-body" style="padding:1rem;">
+                            <span class="product-name">@category.Name</span>
+                            <span class="text-sm text-muted">@category.ProductCount sản phẩm</span>
+                        </div>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.Homepage.FeaturedProducts.Count > 0)
+{
+    <section class="section">
+        <div class="container">
+            <div class="section-title-row">
+                <div>
+                    <span class="eyebrow">Nổi bật</span>
+                    <h2 class="display-2">Sản phẩm được yêu thích</h2>
+                </div>
+                <a href="/products" class="link-gold">Xem tất cả sản phẩm →</a>
+            </div>
+            <div class="grid grid-4">
+                @foreach (var product in Model.Homepage.FeaturedProducts)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.Homepage.Sections.Count > 0)
+{
+    <section class="section" style="background:var(--color-surface);">
+        <div class="container">
+            <div class="grid grid-2">
+                @foreach (var sec in Model.Homepage.Sections)
+                {
+                    <div class="card card-pad fade-in">
+                        <h3 class="display-3 mb-2">@sec.Title</h3>
+                        <p class="text-muted">@sec.Content</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<section class="section-lg">
+    <div class="container text-center">
+        <span class="eyebrow">Sẵn sàng order?</span>
+        <h2 class="display-2 mt-2">Bắt đầu hành trình mua sắm Taobao của bạn</h2>
+        <p class="lead mx-auto mt-3" style="max-width:600px;">Đặt cọc 50%, minh bạch chi phí, theo dõi đơn hàng dễ dàng — không cần tạo tài khoản.</p>
+        <div class="hero-cta mt-4" style="justify-content:center;">
+            <a href="/products" class="btn btn-gold">Mua sắm ngay</a>
+            <a href="/contact" class="btn btn-outline">Liên hệ tư vấn</a>
+        </div>
+    </div>
+</section>

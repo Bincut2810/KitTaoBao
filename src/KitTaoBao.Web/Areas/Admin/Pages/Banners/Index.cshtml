@@ -1,0 +1,44 @@
+@page
+@model KitTaoBao.Web.Areas.Admin.Pages.Banners.IndexModel
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Trang chủ</span>
+        <h2 class="display-3">Banner trang chủ</h2>
+    </div>
+    <a href="/admin/banners/create" class="btn btn-gold btn-sm">+ Thêm banner</a>
+</div>
+
+@if (Model.Banners.Count == 0)
+{
+    <div class="empty-state">Chưa có banner nào. Trang chủ sẽ dùng hình mặc định.</div>
+}
+else
+{
+    <div class="grid grid-3">
+        @foreach (var banner in Model.Banners)
+        {
+            <div class="card" style="overflow:hidden;">
+                <div style="aspect-ratio:16/9;overflow:hidden;background:var(--color-surface-2);">
+                    <img src="@banner.ImageUrl" alt="@banner.Title" style="width:100%;height:100%;object-fit:cover;" />
+                </div>
+                <div class="card-pad">
+                    <div class="flex items-center justify-between">
+                        <div class="fw-600">@banner.Title</div>
+                        <span class="badge @(banner.IsActive ? "badge-success" : "badge-danger")">@(banner.IsActive ? "Hiển thị" : "Đã ẩn")</span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(banner.Subtitle))
+                    {
+                        <div class="text-sm text-muted mt-1">@banner.Subtitle</div>
+                    }
+                    <div class="flex items-center gap-2 justify-end mt-3">
+                        <a href="/admin/banners/edit/@banner.Id" class="btn btn-ghost btn-sm">Sửa</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@banner.Id" data-confirm="Xóa banner này?">
+                            <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--color-danger);">Xóa</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

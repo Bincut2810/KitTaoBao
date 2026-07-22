@@ -1,0 +1,79 @@
+@page "{id:guid}"
+@model KitTaoBao.Web.Areas.Admin.Pages.Customers.DetailsModel
+@{
+    var customer = Model.Customer!;
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">CRM</span>
+        <h2 class="display-3">@customer.FullName</h2>
+    </div>
+    <a href="/admin/customers" class="btn btn-ghost btn-sm">← Danh sách khách hàng</a>
+</div>
+
+<div class="grid grid-3 mb-5">
+    <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-label">Tổng số đơn</div>
+        <div class="stat-value">@customer.OrderCount</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Tổng chi tiêu</div>
+        <div class="stat-value text-gold" style="font-size:1.5rem;">@customer.TotalSpent.ToVnd()</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🗓️</div>
+        <div class="stat-label">Tham gia từ</div>
+        <div class="stat-value" style="font-size:1.2rem;">@customer.CreatedAt.ToVnDate()</div>
+    </div>
+</div>
+
+<div class="grid" style="grid-template-columns: 1fr 1.6fr; gap:1.5rem; align-items:flex-start;">
+    <div class="card card-pad">
+        <h3 class="display-3 mb-3" style="font-size:1.05rem;">Thông tin liên hệ</h3>
+        <div class="detail-row"><span>Điện thoại</span><span class="fw-600">@customer.PhoneNumber</span></div>
+        @if (!string.IsNullOrWhiteSpace(customer.Email))
+        {
+            <div class="detail-row"><span>Email</span><span class="fw-600">@customer.Email</span></div>
+        }
+        <div class="detail-row"><span>Địa chỉ</span><span class="fw-600 text-right">@customer.DetailedAddress, @customer.Ward, @customer.District, @customer.Province</span></div>
+    </div>
+
+    <div class="card card-pad">
+        <h3 class="display-3 mb-3" style="font-size:1.05rem;">Lịch sử đơn hàng</h3>
+        @if (customer.Orders.Count == 0)
+        {
+            <div class="empty-state">Khách hàng chưa có đơn hàng nào.</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày đặt</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in customer.Orders)
+                        {
+                            <tr>
+                                <td><a href="/admin/orders/details/@order.Id" class="link-gold">#@order.OrderNumber</a></td>
+                                <td class="fw-600">@order.TotalAmount.ToVnd()</td>
+                                <td><span class="badge @order.Status.BadgeClass()">@order.Status.DisplayName()</span></td>
+                                <td class="text-muted">@order.CreatedAt.ToVnDate()</td>
+                                <td class="text-right"><a href="/admin/orders/details/@order.Id" class="btn btn-ghost btn-sm">Chi tiết</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,42 @@
+@page "/checkout/success/{orderNumber}"
+@model KitTaoBao.Web.Pages.Checkout.SuccessModel
+@{
+    var order = Model.Order!;
+}
+
+<section class="section" style="padding-top:6.5rem;">
+    <div class="container" style="max-width:760px;">
+        <div class="text-center">
+            <div style="width:72px; height:72px; border-radius:50%; background:var(--color-gold); color:#0a0a0a; display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem; font-size:2rem;">✓</div>
+            <span class="eyebrow">Đặt hàng thành công</span>
+            <h1 class="display-2">Cảm ơn bạn, @order.CustomerName!</h1>
+            <p class="lead mt-2">
+                Đơn hàng <strong class="text-gold">#@order.OrderNumber</strong> của bạn đã được ghi nhận.
+                Chúng tôi sẽ xác nhận thanh toán và bắt đầu xử lý trong thời gian sớm nhất.
+            </p>
+        </div>
+
+        <div class="grid grid-2 mt-6" style="gap:2rem; align-items:flex-start;">
+            <partial name="_OrderSummaryItems" model="order" />
+            <div class="card card-pad">
+                <h3 class="display-3 mb-3">Thông tin nhận hàng</h3>
+                <div class="detail-row"><span>Họ tên</span><span class="fw-600">@order.CustomerName</span></div>
+                <div class="detail-row"><span>Điện thoại</span><span class="fw-600">@order.CustomerPhone</span></div>
+                <div class="detail-row"><span>Địa chỉ</span><span class="fw-600 text-right">@order.DetailedAddress, @order.Ward, @order.District, @order.Province</span></div>
+                @if (!string.IsNullOrWhiteSpace(order.Note))
+                {
+                    <div class="detail-row"><span>Ghi chú</span><span class="fw-600 text-right">@order.Note</span></div>
+                }
+            </div>
+        </div>
+
+        <div class="mt-6">
+            <partial name="_OrderTimelineSteps" model="order" />
+        </div>
+
+        <div class="flex items-center justify-center gap-3 mt-6 flex-wrap">
+            <a href="/track?orderNumber=@order.OrderNumber" class="btn btn-outline">Theo dõi đơn hàng</a>
+            <a href="/products" class="btn btn-gold">Tiếp tục mua sắm</a>
+        </div>
+    </div>
+</section>

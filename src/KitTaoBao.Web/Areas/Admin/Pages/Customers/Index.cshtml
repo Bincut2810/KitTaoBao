@@ -1,0 +1,66 @@
+@page
+@model KitTaoBao.Web.Areas.Admin.Pages.Customers.IndexModel
+@{
+    var pagination = new KitTaoBao.Web.Common.PaginationViewModel
+    {
+        PageNumber = Model.Customers.PageNumber,
+        TotalPages = Model.Customers.TotalPages,
+        Path = "/admin/customers",
+        BaseQuery = $"search={Uri.EscapeDataString(Model.Search ?? string.Empty)}"
+    };
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">CRM</span>
+        <h2 class="display-3">Khách hàng</h2>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="Search" class="input" placeholder="Tên hoặc số điện thoại..." value="@Model.Search" style="max-width:280px;" />
+    <button type="submit" class="btn btn-outline btn-sm">Tìm kiếm</button>
+</form>
+
+@if (Model.Customers.Items.Count == 0)
+{
+    <div class="empty-state">Chưa có khách hàng nào.</div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Khách hàng</th>
+                    <th>Địa chỉ</th>
+                    <th>Số đơn</th>
+                    <th>Tổng chi tiêu</th>
+                    <th>Ngày tham gia</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var customer in Model.Customers.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-600">@customer.FullName</div>
+                            <div class="text-sm text-muted">@customer.PhoneNumber @(!string.IsNullOrWhiteSpace(customer.Email) ? " · " + customer.Email : "")</div>
+                        </td>
+                        <td class="text-muted">@customer.Province, @customer.District</td>
+                        <td>@customer.OrderCount</td>
+                        <td class="fw-600">@customer.TotalSpent.ToVnd()</td>
+                        <td class="text-muted">@customer.CreatedAt.ToVnDate()</td>
+                        <td class="text-right">
+                            <a href="/admin/customers/details/@customer.Id" class="btn btn-ghost btn-sm">Chi tiết</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-5">
+        <partial name="_Pagination" model="pagination" />
+    </div>
+}

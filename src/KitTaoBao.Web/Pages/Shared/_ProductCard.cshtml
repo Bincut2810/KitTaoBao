@@ -1,0 +1,30 @@
+@model KitTaoBao.Application.DTOs.Products.ProductListDto
+@{
+    var img = string.IsNullOrWhiteSpace(Model.PrimaryImageUrl)
+        ? $"https://picsum.photos/seed/{Model.Slug}/700/875"
+        : Model.PrimaryImageUrl;
+}
+<div class="card product-card card-hover fade-in">
+    <a href="/products/@Model.Slug" class="product-media">
+        @if (Model.IsFeatured)
+        {
+            <span class="badge badge-gold product-badge">Nổi bật</span>
+        }
+        <img src="@img" alt="@Model.Name" loading="lazy" />
+    </a>
+    <div class="product-body">
+        <a href="/products/@Model.Slug">
+            <div class="product-name">@Model.Name</div>
+            @if (!string.IsNullOrWhiteSpace(Model.ChineseName))
+            {
+                <div class="product-cn">@Model.ChineseName</div>
+            }
+        </a>
+        <div class="product-meta">
+            <span class="product-price">@Model.Price.ToVnd()</span>
+            <button type="button" class="btn btn-icon btn-outline" data-add-to-cart="@Model.Id" title="Thêm vào giỏ" aria-label="Thêm vào giỏ">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 4h2l1.6 10.6a2 2 0 0 0 2 1.7h8a2 2 0 0 0 2-1.6L20 8H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg>
+            </button>
+        </div>
+    </div>
+</div>

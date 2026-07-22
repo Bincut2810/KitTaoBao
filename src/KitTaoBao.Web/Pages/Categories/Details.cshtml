@@ -1,0 +1,52 @@
+@page "/categories/{slug}"
+@model KitTaoBao.Web.Pages.Categories.DetailsModel
+@{
+    var category = Model.Category!;
+    var pagination = new KitTaoBao.Web.Common.PaginationViewModel
+    {
+        PageNumber = Model.Products.PageNumber,
+        TotalPages = Model.Products.TotalPages,
+        Path = $"/categories/{Model.Slug}",
+        BaseQuery = string.Empty
+    };
+}
+
+<section class="hero" style="min-height:42vh; @(string.IsNullOrWhiteSpace(category.ImageUrl) ? "" : $"background-image:linear-gradient(180deg, rgba(10,10,10,.55), rgba(10,10,10,.92)), url('{category.ImageUrl}'); background-size:cover; background-position:center;")">
+    <div class="container hero-content" style="min-height:42vh;">
+        <div class="breadcrumb mb-3" style="justify-content:center;">
+            <a href="/">Trang chủ</a><span>/</span>
+            <a href="/categories">Danh mục</a><span>/</span>
+            <span class="text-ink">@category.Name</span>
+        </div>
+        <h1 class="display-1" style="font-size:clamp(2.2rem,5vw,3.6rem);">@category.Name</h1>
+        @if (!string.IsNullOrWhiteSpace(category.Description))
+        {
+            <p class="lead" style="max-width:640px; margin:0 auto;">@category.Description</p>
+        }
+        <p class="text-muted mt-2">@category.ProductCount sản phẩm</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        @if (Model.Products.Items.Count == 0)
+        {
+            <div class="empty-state">
+                <p>Danh mục này chưa có sản phẩm.</p>
+                <a href="/products" class="btn btn-outline btn-sm mt-3">Xem tất cả sản phẩm</a>
+            </div>
+        }
+        else
+        {
+            <div class="grid grid-4">
+                @foreach (var product in Model.Products.Items)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+            <div class="mt-6">
+                <partial name="_Pagination" model="pagination" />
+            </div>
+        }
+    </div>
+</section>

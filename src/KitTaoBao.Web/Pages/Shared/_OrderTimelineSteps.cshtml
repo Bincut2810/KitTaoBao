@@ -1,0 +1,28 @@
+@model KitTaoBao.Application.DTOs.Orders.OrderDetailDto
+@if (Model.Status == OrderStatus.Cancelled)
+{
+    <div class="alert alert-danger"><span>⛔</span><span>Đơn hàng này đã bị hủy.</span></div>
+}
+else
+{
+    <div class="timeline">
+        @foreach (var step in KitTaoBao.Web.Common.DisplayHelpers.OrderTimelineSteps)
+        {
+            var history = Model.StatusHistory
+                .Where(h => h.ToStatus == step.Status)
+                .OrderByDescending(h => h.ChangedAt)
+                .FirstOrDefault();
+            var done = (int)step.Status < (int)Model.Status;
+            var current = step.Status == Model.Status;
+            <div class="timeline-item @(done ? "done" : "") @(current ? "current" : "")">
+                <div class="timeline-dot"></div>
+                <h5>@step.Status.DisplayName()</h5>
+                <p class="text-muted text-sm">@step.Status.Description()</p>
+                @if (history is not null)
+                {
+                    <div class="timeline-time">@history.ChangedAt.ToVnDate()</div>
+                }
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  This file is the Tailwind entry point (enhancement layer).
+  The site ships fully functional without a build step via wwwroot/css/site.css —
+  this file is only compiled to wwwroot/css/tailwind.css when `npm run build:css` is executed,
+  and site.css progressively enhances on top of it if present.
+*/
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-bg text-ink font-body;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold px-8 py-3 font-body text-sm font-semibold uppercase tracking-widest text-bg transition-all duration-300 ease-premium hover:bg-gold-light hover:shadow-gold;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-gold/60 px-8 py-3 font-body text-sm font-semibold uppercase tracking-widest text-gold transition-all duration-300 ease-premium hover:bg-gold hover:text-bg;
+  }
+
+  .card-surface {
+    @apply rounded-xl2 border border-line bg-surface shadow-card;
+  }
+}

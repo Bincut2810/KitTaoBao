@@ -1,0 +1,56 @@
+@page
+@model KitTaoBao.Web.Areas.Admin.Pages.Banners.CreateModel
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Trang chủ</span>
+        <h2 class="display-3">Thêm banner mới</h2>
+    </div>
+    <a href="/admin/banners" class="btn btn-ghost btn-sm">← Quay lại danh sách</a>
+</div>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger mb-4">
+        <span>⚠️</span>
+        <div>
+            @foreach (var error in Model.Errors)
+            {
+                <div>@error</div>
+            }
+        </div>
+    </div>
+}
+
+<form method="post" enctype="multipart/form-data" class="card card-pad" style="max-width:640px;">
+    <div class="field">
+        <label>Tiêu đề <span class="required">*</span></label>
+        <input type="text" class="input" asp-for="Title" placeholder="Săn hàng Taobao chính hãng" />
+    </div>
+    <div class="field">
+        <label>Phụ đề</label>
+        <input type="text" class="input" asp-for="Subtitle" placeholder="Giao hàng nhanh - Giá tốt nhất" />
+    </div>
+    <div class="field">
+        <label>Liên kết khi bấm vào (không bắt buộc)</label>
+        <input type="text" class="input" asp-for="LinkUrl" placeholder="/products" />
+    </div>
+    <div class="grid grid-2">
+        <div class="field">
+            <label>Thứ tự hiển thị</label>
+            <input type="number" class="input" asp-for="SortOrder" />
+        </div>
+        <div class="field flex items-end">
+            <label class="flex items-center gap-2" style="cursor:pointer;">
+                <input type="checkbox" asp-for="IsActive" style="width:auto;" />
+                Hiển thị banner này
+            </label>
+        </div>
+    </div>
+    <div class="field">
+        <label>Hình ảnh banner <span class="required">*</span> <span class="text-muted text-sm">(tỉ lệ khuyến nghị 16:9, ≥1600px)</span></label>
+        <input type="file" class="input" name="Image" accept="image/*" data-image-preview data-preview-target="#banner-preview" />
+    </div>
+    <div id="banner-preview" class="image-preview-grid mt-2"></div>
+    <button type="submit" class="btn btn-gold btn-block mt-4">Thêm banner</button>
+</form>

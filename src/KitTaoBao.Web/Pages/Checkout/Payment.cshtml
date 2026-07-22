@@ -1,0 +1,114 @@
+@page "/checkout/payment/{orderNumber}"
+@model KitTaoBao.Web.Pages.Checkout.PaymentModel
+@{
+    ViewData["Title"] = $"Thanh toán đơn {Model.OrderNumber}";
+}
+
+<section class="section" style="padding-top:6.5rem;">
+    <div class="container" style="max-width:960px;">
+        @if (Model.NeedsVerification)
+        {
+            <div class="section-title-row">
+                <div>
+                    <span class="eyebrow">Xác thực đơn hàng</span>
+                    <h1 class="display-2">Đơn hàng #@Model.OrderNumber</h1>
+                </div>
+            </div>
+
+            <div class="card card-pad" style="max-width:480px;">
+                <p class="text-muted mb-3">Vui lòng nhập số điện thoại đã dùng khi đặt hàng để xem thông tin thanh toán.</p>
+                @if (!string.IsNullOrWhiteSpace(Model.VerifyError))
+                {
+                    <div class="alert alert-danger mb-3"><span>⚠️</span><span>@Model.VerifyError</span></div>
+                }
+                <form method="post" asp-page-handler="Verify" asp-route-orderNumber="@Model.OrderNumber">
+                    <div class="field">
+                        <label>Số điện thoại <span class="required">*</span></label>
+                        <input type="tel" class="input" name="PhoneNumber" placeholder="09xxxxxxxx" required />
+                    </div>
+                    <button type="submit" class="btn btn-gold btn-block">Xác nhận</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            var order = Model.Order!;
+            <div class="section-title-row">
+                <div>
+                    <span class="eyebrow">Bước 2/2</span>
+                    <h1 class="display-2">Thanh toán đặt cọc</h1>
+                </div>
+                <span class="badge @order.Status.BadgeClass()">@order.Status.DisplayName()</span>
+            </div>
+
+            @if (order.Status != KitTaoBao.Domain.Enums.OrderStatus.PendingPayment)
+            {
+                <div class="alert alert-info mb-4">
+                    <span>ℹ</span>
+                    <span>Đơn hàng này đã được ghi nhận thanh toán. Trạng thái hiện tại: <strong>@order.Status.DisplayName()</strong>.</span>
+                </div>
+                <a href="/checkout/success/@order.OrderNumber" class="btn btn-gold">Xem chi tiết đơn hàng</a>
+            }
+            else
+            {
+                var payment = order.Payments.OrderByDescending(p => p.CreatedAt).FirstOrDefault();
+                <div class="grid grid-2" style="gap:2.5rem; align-items:flex-start;">
+                    <div class="card card-pad text-center">
+                        <p class="eyebrow">Quét mã QR để chuyển khoản</p>
+                        @if (!string.IsNullOrWhiteSpace(payment?.VietQrUrl))
+                        {
+                            <img src="@payment.VietQrUrl" alt="VietQR" style="width:100%; max-width:280px; margin:1rem auto; border-radius:var(--radius-md); background:#fff; padding:.75rem;" />
+                        }
+                        <div class="countdown" id="payment-countdown" data-countdown-expires="@order.PaymentExpiresAt.ToUniversalTime().ToString("O")">
+                            <span class="countdown-label">Thời gian còn lại</span>
+                            <span class="countdown-value"><span data-cd-min>15</span>:<span data-cd-sec>00</span></span>
+                        </div>
+                        <div class="divider-gold"></div>
+                        <div style="text-align:left;">
+                            <div class="detail-row"><span>Ngân hàng</span><span class="fw-600">@(payment?.BankName ?? "Techcombank")</span></div>
+                            <div class="detail-row">
+                                <span>Số tài khoản</span>
+                                <span class="fw-600 flex items-center gap-2">@(payment?.AccountNumber ?? "1116012007")
+                                    <button type="button" class="text-gold" style="background:none;border:none;" data-copy="@(payment?.AccountNumber ?? "1116012007")" title="Sao chép">⧉</button>
+                                </span>
+                            </div>
+                            <div class="detail-row"><span>Chủ tài khoản</span><span class="fw-600">@(payment?.AccountName ?? "A LANG DUC MANH")</span></div>
+                            <div class="detail-row">
+                                <span>Nội dung chuyển khoản</span>
+                                <span class="fw-600 flex items-center gap-2 text-gold">@(payment?.TransferContent ?? $"KITTB-{order.OrderNumber}")
+                                    <button type="button" class="text-gold" style="background:none;border:none;" data-copy="@(payment?.TransferContent ?? $"KITTB-{order.OrderNumber}")" title="Sao chép">⧉</button>
+                                </span>
+                            </div>
+                            <div class="detail-row"><span>Số tiền cần chuyển</span><span class="fw-600 text-gold" style="font-size:1.15rem;">@order.DepositAmount.ToVnd()</span></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <partial name="_OrderSummaryItems" model="order" />
+
+                        <form method="post" asp-page-handler="ConfirmTransfer" asp-route-orderNumber="@order.OrderNumber" enctype="multipart/form-data" class="card card-pad mt-4">
+                            <label class="mb-2" style="display:block;">Ảnh chụp màn hình chuyển khoản (không bắt buộc)</label>
+                            <input type="file" name="screenshot" accept="image/*" class="input" />
+                            <button type="submit" class="btn btn-gold btn-block mt-3">Tôi đã chuyển khoản</button>
+                            <p class="form-hint mt-2">Sau khi xác nhận, đội ngũ KitTaoBao sẽ kiểm tra và cập nhật trạng thái đơn hàng trong vòng 15–30 phút.</p>
+                        </form>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</section>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var countdown = document.getElementById("payment-countdown");
+            if (countdown) {
+                countdown.addEventListener("countdown:expired", function () {
+                    window.location.reload();
+                });
+            }
+        });
+    </script>
+}

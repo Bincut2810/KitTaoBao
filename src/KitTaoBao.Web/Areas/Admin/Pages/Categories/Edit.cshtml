@@ -1,0 +1,60 @@
+@page "{id:guid}"
+@model KitTaoBao.Web.Areas.Admin.Pages.Categories.EditModel
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Catalog</span>
+        <h2 class="display-3">Sửa danh mục</h2>
+    </div>
+    <a href="/admin/categories" class="btn btn-ghost btn-sm">← Quay lại danh sách</a>
+</div>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger mb-4">
+        <span>⚠️</span>
+        <div>
+            @foreach (var error in Model.Errors)
+            {
+                <div>@error</div>
+            }
+        </div>
+    </div>
+}
+
+<form method="post" class="card card-pad" style="max-width:640px;">
+    <input type="hidden" asp-for="Id" />
+    <div class="field">
+        <label>Tên danh mục <span class="required">*</span></label>
+        <input type="text" class="input" asp-for="Name" />
+    </div>
+    <div class="field">
+        <label>Mô tả</label>
+        <textarea class="textarea" asp-for="Description" rows="3"></textarea>
+    </div>
+    <div class="field">
+        <label>URL hình ảnh</label>
+        <input type="url" class="input" asp-for="ImageUrl" />
+    </div>
+    <div class="grid grid-2">
+        <div class="field">
+            <label>Danh mục cha</label>
+            <select class="select" asp-for="ParentId">
+                <option value="">-- Không có --</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(category.Id == Model.ParentId)">@category.Name</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label>Thứ tự hiển thị</label>
+            <input type="number" class="input" asp-for="SortOrder" />
+        </div>
+    </div>
+    <label class="flex items-center gap-2" style="cursor:pointer;">
+        <input type="checkbox" asp-for="IsActive" style="width:auto;" />
+        Hiển thị danh mục này trên website
+    </label>
+    <button type="submit" class="btn btn-gold btn-block mt-4">Lưu thay đổi</button>
+</form>

@@ -1,0 +1,97 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: kittaobao-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kittaobao}
+      POSTGRES_USER: ${POSTGRES_USER:-kittaobao}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Do not publish 5432 in production. Enable only for local debugging:
+    # ports:
+    #   - "${POSTGRES_PORT:-5432}:5432"
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kittaobao} -d ${POSTGRES_DB:-kittaobao}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kittaobao
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kittaobao-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      AllowedHosts: "*"
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-kittaobao};Username=${POSTGRES_USER:-kittaobao};Password=${POSTGRES_PASSWORD};SSL Mode=Disable;Pooling=true;Timeout=30
+      App__BaseUrl: ${APP_BASE_URL:-https://kittaobao.com}
+      App__ForceHttps: ${APP_FORCE_HTTPS:-true}
+      Cloudinary__CloudName: ${CLOUDINARY_CLOUD_NAME:-}
+      Cloudinary__ApiKey: ${CLOUDINARY_API_KEY:-}
+      Cloudinary__ApiSecret: ${CLOUDINARY_API_SECRET:-}
+      Cloudinary__Folder: ${CLOUDINARY_FOLDER:-kittaobao}
+      VietQr__BankId: ${VIETQR_BANK_ID:-970407}
+      VietQr__AccountNo: ${VIETQR_ACCOUNT_NO:-1116012007}
+      VietQr__AccountName: ${VIETQR_ACCOUNT_NAME:-A Lang Duc Manh}
+      VietQr__Template: ${VIETQR_TEMPLATE:-compact2}
+      Bank__AccountNumber: ${VIETQR_ACCOUNT_NO:-1116012007}
+      Bank__AccountName: ${VIETQR_ACCOUNT_NAME:-A Lang Duc Manh}
+      Serilog__MinimumLevel__Default: ${LOG_LEVEL:-Information}
+      Analytics__GoogleAnalyticsId: ${GA_MEASUREMENT_ID:-}
+      Analytics__FacebookPixelId: ${FB_PIXEL_ID:-}
+      Admin__Password: ${ADMIN_PASSWORD:-}
+    # Prefer exposing only via nginx. For local without nginx, set WEB_PORT.
+    ports:
+      - "${WEB_PORT:-127.0.0.1:8080}:8080"
+    volumes:
+      - app_logs:/app/logs
+      - data_protection_keys:/app/dataprotection-keys
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    networks:
+      - kittaobao
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: kittaobao-nginx
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - nginx_logs:/var/log/nginx
+    profiles:
+      - with-nginx
+    networks:
+      - kittaobao
+
+volumes:
+  postgres_data:
+  app_logs:
+  data_protection_keys:
+  nginx_logs:
+
+networks:
+  kittaobao:
+    driver: bridge

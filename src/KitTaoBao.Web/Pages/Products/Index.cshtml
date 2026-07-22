@@ -1,0 +1,59 @@
+@page "/products"
+@model KitTaoBao.Web.Pages.Products.IndexModel
+@{
+    ViewData["Title"] = Model.CategoryName is not null ? $"{Model.CategoryName} — Sản phẩm" : "Sản phẩm";
+    var pagination = new KitTaoBao.Web.Common.PaginationViewModel
+    {
+        PageNumber = Model.Products.PageNumber,
+        TotalPages = Model.Products.TotalPages,
+        Path = "/products",
+        BaseQuery = Model.BaseQuery
+    };
+}
+
+<section class="section" style="padding-top:6.5rem;">
+    <div class="container">
+        <div class="section-title-row">
+            <div>
+                <span class="eyebrow">Cửa hàng</span>
+                <h1 class="display-2">@(Model.CategoryName ?? "Tất cả sản phẩm")</h1>
+            </div>
+        </div>
+
+        <form method="get" class="filter-bar">
+            <input type="text" name="search" class="input" placeholder="Tìm kiếm sản phẩm..." value="@Model.Search" style="max-width:280px;" />
+            <select name="categoryId" class="select" data-autosubmit>
+                <option value="">Tất cả danh mục</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(category.Id == Model.CategoryId)">@category.Name (@category.ProductCount)</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-outline btn-sm">Áp dụng</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Search) || Model.CategoryId.HasValue)
+            {
+                <a href="/products" class="btn btn-ghost btn-sm">Xóa lọc</a>
+            }
+        </form>
+
+        @if (Model.Products.Items.Count == 0)
+        {
+            <div class="empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.4"/><path d="M20 20L16.6 16.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <p>Không tìm thấy sản phẩm phù hợp.</p>
+            </div>
+        }
+        else
+        {
+            <div class="grid grid-4">
+                @foreach (var product in Model.Products.Items)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+            <div class="mt-6">
+                <partial name="_Pagination" model="pagination" />
+            </div>
+        }
+    </div>
+</section>

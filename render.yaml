@@ -1,0 +1,59 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Connect this repo, set secret env vars in the Render dashboard, then deploy.
+
+services:
+  - type: web
+    name: kittaobao-web
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    # Persist ASP.NET DataProtection keys across deploys (admin cookies / antiforgery).
+    disk:
+      name: kittaobao-data
+      mountPath: /app/dataprotection-keys
+      sizeGB: 1
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: App__ForceHttps
+        value: "true"
+      - key: App__BaseUrl
+        sync: false
+      - key: AllowedHosts
+        value: "kittaobao.com;www.kittaobao.com;.onrender.com;localhost;127.0.0.1"
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Cloudinary__CloudName
+        sync: false
+      - key: Cloudinary__ApiKey
+        sync: false
+      - key: Cloudinary__ApiSecret
+        sync: false
+      - key: Cloudinary__Folder
+        value: kittaobao
+      - key: VietQr__BankId
+        value: "970407"
+      - key: VietQr__AccountNo
+        sync: false
+      - key: VietQr__AccountName
+        sync: false
+      - key: VietQr__Template
+        value: compact2
+      - key: Bank__BankName
+        value: Techcombank
+      - key: Bank__AccountNumber
+        sync: false
+      - key: Bank__AccountName
+        sync: false
+      - key: Admin__Password
+        sync: false
+      - key: Analytics__GoogleAnalyticsId
+        sync: false
+      - key: Analytics__FacebookPixelId
+        sync: false
+      - key: Serilog__MinimumLevel__Default
+        value: Information

@@ -1,0 +1,127 @@
+@page "{id:guid}"
+@model KitTaoBao.Web.Areas.Admin.Pages.Products.EditModel
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Catalog</span>
+        <h2 class="display-3">Sửa sản phẩm</h2>
+    </div>
+    <a href="/admin/products" class="btn btn-ghost btn-sm">← Quay lại danh sách</a>
+</div>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger mb-4">
+        <span>⚠️</span>
+        <div>
+            @foreach (var error in Model.Errors)
+            {
+                <div>@error</div>
+            }
+        </div>
+    </div>
+}
+
+<form method="post" enctype="multipart/form-data" class="card card-pad">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="grid grid-2">
+        <div class="field">
+            <label>Tên sản phẩm <span class="required">*</span></label>
+            <input type="text" class="input" asp-for="Name" />
+        </div>
+        <div class="field">
+            <label>Tên tiếng Trung</label>
+            <input type="text" class="input" asp-for="ChineseName" />
+        </div>
+    </div>
+
+    <div class="field">
+        <label>Mô tả</label>
+        <textarea class="textarea" asp-for="Description" rows="4"></textarea>
+    </div>
+
+    <div class="grid grid-3">
+        <div class="field">
+            <label>Giá bán (₫) <span class="required">*</span></label>
+            <input type="number" step="1000" class="input" asp-for="Price" />
+        </div>
+        <div class="field">
+            <label>Cân nặng (kg) <span class="required">*</span></label>
+            <input type="number" step="0.01" class="input" asp-for="Weight" />
+        </div>
+        <div class="field">
+            <label>Danh mục <span class="required">*</span></label>
+            <select class="select" asp-for="CategoryId">
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(category.Id == Model.CategoryId)">@category.Name</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="field">
+            <label>Link sản phẩm Taobao</label>
+            <input type="url" class="input" asp-for="TaobaoUrl" />
+        </div>
+        <div class="field">
+            <label>Thời gian giao hàng dự kiến</label>
+            <input type="text" class="input" asp-for="EstimatedShippingTime" />
+        </div>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="field">
+            <label>Trạng thái</label>
+            <select class="select" asp-for="Status">
+                @foreach (var status in Enum.GetValues<KitTaoBao.Domain.Enums.ProductStatus>())
+                {
+                    <option value="@status" selected="@(status == Model.Status)">@status.DisplayName()</option>
+                }
+            </select>
+        </div>
+        <div class="field" style="display:flex; align-items:center; padding-top:1.7rem;">
+            <label class="flex items-center gap-2" style="cursor:pointer;">
+                <input type="checkbox" asp-for="IsFeatured" style="width:auto;" />
+                Sản phẩm nổi bật (hiển thị ở trang chủ)
+            </label>
+        </div>
+    </div>
+
+    @if (Model.Product is not null && Model.Product.Images.Count > 0)
+    {
+        <div class="field">
+            <label>Hình ảnh hiện tại (chọn để xóa)</label>
+            <div class="image-preview-grid">
+                @foreach (var image in Model.Product.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder))
+                {
+                    <label class="image-preview-item" style="cursor:pointer;">
+                        <img src="@image.Url" alt="@(image.Alt ?? Model.Product.Name)" />
+                        @if (image.IsPrimary)
+                        {
+                            <span class="primary-badge">Chính</span>
+                        }
+                        <span class="remove-badge" style="pointer-events:none;">
+                            <input type="checkbox" name="ImageIdsToRemove" value="@image.Id" style="width:16px;height:16px;margin:0;" />
+                        </span>
+                    </label>
+                }
+            </div>
+            <p class="form-hint mt-2">Tick vào góc ảnh để đánh dấu xóa khi lưu.</p>
+        </div>
+    }
+
+    <div class="field">
+        <label>Thêm hình ảnh mới</label>
+        <div class="file-drop">
+            <input type="file" name="NewImages" multiple accept="image/*" data-image-preview data-preview-target="#new-image-preview" />
+            <div class="file-drop-icon">⬆</div>
+            <div>Kéo thả hoặc bấm để chọn ảnh</div>
+        </div>
+        <div id="new-image-preview" class="image-preview-grid"></div>
+    </div>
+
+    <button type="submit" class="btn btn-gold btn-block mt-4">Lưu thay đổi</button>
+</form>

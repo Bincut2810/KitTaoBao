@@ -1,0 +1,159 @@
+﻿@using KitTaoBao.Application.Interfaces
+@using KitTaoBao.Domain.Constants
+@inject ICartService CartService
+@inject ISettingsService SettingsService
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var cart = await CartService.GetCartAsync();
+    var announcementEnabled = await SettingsService.GetAsync("announcement.enabled", true);
+    var announcementText = await SettingsService.GetAsync("announcement.text", "Đặt cọc 50% · Giao hàng toàn quốc · Hỗ trợ Zalo 24/7");
+    var zaloUrl = await SettingsService.GetAsync("social.zalo", "https://zalo.me/");
+    var messengerUrl = await SettingsService.GetAsync("social.messenger", "https://m.me/");
+    var facebookUrl = await SettingsService.GetAsync("social.facebook", "https://facebook.com/");
+    var contactPhone = await SettingsService.GetAsync(AppConstants.SystemSettingKeys.ContactPhone, "0901234567");
+    var contactEmail = await SettingsService.GetAsync(AppConstants.SystemSettingKeys.ContactEmail, "hello@kittaobao.com");
+    var siteName = await SettingsService.GetAsync(AppConstants.SystemSettingKeys.SiteName, "KitTaoBao");
+    ViewData["SiteName"] = siteName;
+    var currentPath = Context.Request.Path.Value ?? "/";
+    var csrfTokens = Antiforgery.GetAndStoreTokens(Context);
+    bool IsActive(string path) => path == "/"
+        ? currentPath == "/"
+        : currentPath.StartsWith(path, StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@csrfTokens.RequestToken" />
+    <partial name="_Seo" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div id="flash-data" data-success="@TempData["Success"]" data-error="@TempData["Error"]" style="display:none"></div>
+
+    @if (announcementEnabled && !string.IsNullOrWhiteSpace(announcementText))
+    {
+        <div class="announcement-bar">@announcementText</div>
+    }
+
+    <header class="site-header sticky-top">
+        <div class="container">
+            <a class="brand" href="/">
+                <span class="brand-mark">Kit<span>Tao</span>Bao</span>
+            </a>
+
+            <nav class="main-nav">
+                <a href="/" class="@(IsActive("/") && currentPath == "/" ? "active" : "")">Trang chủ</a>
+                <a href="/products" class="@(IsActive("/products") ? "active" : "")">Sản phẩm</a>
+                <a href="/categories" class="@(IsActive("/categories") ? "active" : "")">Danh mục</a>
+                <a href="/track" class="@(IsActive("/track") ? "active" : "")">Tra cứu đơn</a>
+                <a href="/faq" class="@(IsActive("/faq") ? "active" : "")">FAQ</a>
+                <a href="/contact" class="@(IsActive("/contact") ? "active" : "")">Liên hệ</a>
+                <a href="/about" class="@(IsActive("/about") ? "active" : "")">Giới thiệu</a>
+            </nav>
+
+            <div class="header-actions">
+                <a href="/track" class="icon-btn md:flex hidden" aria-label="Tra cứu đơn hàng" title="Tra cứu đơn hàng">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M20 20L16.6 16.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </a>
+                <a href="/cart" class="icon-btn" aria-label="Giỏ hàng" title="Giỏ hàng">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M3 4h2l1.6 10.6a2 2 0 0 0 2 1.7h8a2 2 0 0 0 2-1.6L20 8H6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg>
+                    <span class="cart-count" data-cart-count style="@(cart.ItemCount > 0 ? "" : "display:none")">@cart.ItemCount</span>
+                </a>
+                <button type="button" id="mobile-nav-open" class="icon-btn hamburger" aria-label="Mở menu">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="mobile-drawer" class="mobile-drawer">
+        <div class="mobile-drawer-backdrop"></div>
+        <div class="mobile-drawer-panel">
+            <div class="flex items-center justify-between">
+                <span class="brand-mark" style="font-size:1.2rem">Kit<span>Tao</span>Bao</span>
+                <button type="button" id="mobile-nav-close" class="icon-btn" aria-label="Đóng menu">&times;</button>
+            </div>
+            <nav class="flex flex-col">
+                <a href="/">Trang chủ</a>
+                <a href="/products">Sản phẩm</a>
+                <a href="/categories">Danh mục</a>
+                <a href="/track">Tra cứu đơn</a>
+                <a href="/faq">Câu hỏi thường gặp</a>
+                <a href="/contact">Liên hệ</a>
+                <a href="/about">Giới thiệu</a>
+                <a href="/cart">Giỏ hàng (@cart.ItemCount)</a>
+            </nav>
+        </div>
+    </div>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <span class="brand-mark" style="font-size:1.35rem">Kit<span>Tao</span>Bao</span>
+                    <p class="mt-2">Dịch vụ order Taobao cao cấp — minh bạch, tối giản, tận tâm. Đặt cọc 50%, chúng tôi lo phần còn lại.</p>
+                    <div class="social-row mt-3">
+                        <a href="@zaloUrl" target="_blank" rel="noopener" aria-label="Zalo">Za</a>
+                        <a href="@messengerUrl" target="_blank" rel="noopener" aria-label="Messenger">Mn</a>
+                        <a href="@facebookUrl" target="_blank" rel="noopener" aria-label="Facebook">Fb</a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Khám phá</h4>
+                    <a href="/products">Sản phẩm</a><br />
+                    <a href="/categories">Danh mục</a><br />
+                    <a href="/track">Tra cứu đơn hàng</a><br />
+                    <a href="/faq">Câu hỏi thường gặp</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Công ty</h4>
+                    <a href="/about">Giới thiệu</a><br />
+                    <a href="/contact">Liên hệ</a><br />
+                    <a href="/privacy">Chính sách bảo mật</a><br />
+                    <a href="/terms">Điều khoản dịch vụ</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Liên hệ</h4>
+                    <p>Hotline: @contactPhone</p>
+                    <p>Email: @contactEmail</p>
+                    <p>Ngân hàng: @AppConstants.BankName</p>
+                    <p>STK: @AppConstants.BankAccountNumber — @AppConstants.BankAccountName</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; @DateTime.Now.Year KitTaoBao. Mọi quyền được bảo lưu.</span>
+                <span>Thiết kế tối giản — sang trọng — đáng tin cậy.</span>
+            </div>
+        </div>
+    </footer>
+
+    <div class="fab-stack">
+        <a class="fab zalo" href="@zaloUrl" target="_blank" rel="noopener" aria-label="Chat Zalo" title="Chat Zalo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3C6.9 3 3 6.4 3 10.6c0 2.4 1.4 4.6 3.5 6-.1.6-.6 2-.7 2.4 0 0 0 .3.2.4.2.1.4 0 .4 0 .5-.3 2.3-1.5 2.9-1.9.9.2 1.8.3 2.7.3 5.1 0 9-3.4 9-7.6S17.1 3 12 3Z" fill="currentColor"/></svg>
+        </a>
+        <a class="fab messenger" href="@messengerUrl" target="_blank" rel="noopener" aria-label="Chat Messenger" title="Chat Messenger">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.5 5.5 3.9 7.2V22l3.6-2c.8.2 1.6.3 2.5.3 5.5 0 10-4.1 10-9.1S17.5 2 12 2Z" fill="currentColor"/></svg>
+        </a>
+        <a class="fab cart" href="/cart" aria-label="Giỏ hàng" title="Giỏ hàng">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 4h2l1.6 10.6a2 2 0 0 0 2 1.7h8a2 2 0 0 0 2-1.6L20 8H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg>
+            @if (cart.ItemCount > 0)
+            {
+                <span class="fab-count">@cart.ItemCount</span>
+            }
+        </a>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

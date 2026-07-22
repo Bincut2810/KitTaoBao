@@ -1,0 +1,14 @@
+@page "{code:int}"
+@model StatusCodeModel
+
+<section class="section" style="padding-top:8rem; min-height:60vh; display:flex; align-items:center;">
+    <div class="container text-center">
+        <div class="display-1 text-gold" style="font-size:clamp(4rem,12vw,7rem); line-height:1;">@Model.Code</div>
+        <h1 class="display-2 mt-3">@Model.Title</h1>
+        <p class="lead mt-2" style="max-width:520px; margin:0 auto;">@Model.Message</p>
+        <div class="flex items-center justify-center gap-3 mt-6 flex-wrap">
+            <a href="/" class="btn btn-gold">Về trang chủ</a>
+            <a href="/contact" class="btn btn-outline">Liên hệ hỗ trợ</a>
+        </div>
+    </div>
+</section>

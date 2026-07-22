@@ -1,0 +1,63 @@
+@page "/track"
+@model KitTaoBao.Web.Pages.Track.IndexModel
+@{
+    ViewData["Title"] = "Theo dõi đơn hàng";
+}
+
+<section class="section" style="padding-top:6.5rem;">
+    <div class="container" style="max-width:640px;">
+        <div class="text-center">
+            <span class="eyebrow">Tra cứu</span>
+            <h1 class="display-2">Theo dõi đơn hàng</h1>
+            <p class="lead mt-2">Nhập mã đơn hàng và số điện thoại đã đặt để xem trạng thái xử lý.</p>
+        </div>
+
+        <form method="post" class="card card-pad mt-5">
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger mb-3"><span>⚠️</span><span>@Model.ErrorMessage</span></div>
+            }
+            <div class="field">
+                <label>Mã đơn hàng <span class="required">*</span></label>
+                <input type="text" class="input" asp-for="OrderNumber" placeholder="KTB-000123" />
+            </div>
+            <div class="field">
+                <label>Số điện thoại <span class="required">*</span></label>
+                <input type="tel" class="input" asp-for="PhoneNumber" placeholder="09xxxxxxxx" />
+            </div>
+            <button type="submit" class="btn btn-gold btn-block">Tra cứu đơn hàng</button>
+        </form>
+    </div>
+</section>
+
+@if (Model.HasSearched && Model.Order is not null)
+{
+    var order = Model.Order;
+    <section class="section-sm">
+        <div class="container" style="max-width:760px;">
+            <div class="section-title-row">
+                <div>
+                    <span class="eyebrow">Đơn hàng #@order.OrderNumber</span>
+                    <h2 class="display-3">@order.CustomerName</h2>
+                </div>
+                <span class="badge @order.Status.BadgeClass()">@order.Status.DisplayName()</span>
+            </div>
+
+            <partial name="_OrderTimelineSteps" model="order" />
+
+            <div class="grid grid-2 mt-5" style="gap:2rem; align-items:flex-start;">
+                <partial name="_OrderSummaryItems" model="order" />
+                <div class="card card-pad">
+                    <h3 class="display-3 mb-3">Thông tin nhận hàng</h3>
+                    <div class="detail-row"><span>Điện thoại</span><span class="fw-600">@order.CustomerPhone</span></div>
+                    <div class="detail-row"><span>Địa chỉ</span><span class="fw-600 text-right">@order.DetailedAddress, @order.Ward, @order.District, @order.Province</span></div>
+                    <div class="detail-row"><span>Ngày đặt</span><span class="fw-600">@order.CreatedAt.ToVnDate()</span></div>
+                    @if (order.Status == KitTaoBao.Domain.Enums.OrderStatus.PendingPayment)
+                    {
+                        <a href="/checkout/payment/@order.OrderNumber" class="btn btn-gold btn-block mt-3">Tiếp tục thanh toán</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}

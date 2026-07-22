@@ -1,0 +1,44 @@
+@page
+@model KitTaoBao.Web.Areas.Admin.Pages.Orders.KanbanModel
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Bán hàng</span>
+        <h2 class="display-3">Kanban đơn hàng</h2>
+    </div>
+    <a href="/admin/orders" class="btn btn-ghost btn-sm">Xem dạng danh sách</a>
+</div>
+
+<div class="kanban-board" data-kanban-board data-kanban-endpoint="/admin/orders/kanban?handler=Move">
+    @foreach (var status in KitTaoBao.Web.Areas.Admin.Pages.Orders.KanbanModel.Columns)
+    {
+        var orders = Model.Board.TryGetValue(status, out var list) ? list : new List<KitTaoBao.Application.DTOs.Orders.OrderListDto>();
+        <div class="kanban-col">
+            <div class="kanban-col-header">
+                <span>@status.DisplayName()</span>
+                <span class="kanban-count">@orders.Count</span>
+            </div>
+            <div class="kanban-col-body" data-kanban-status="@status">
+                @foreach (var order in orders)
+                {
+                    <div class="kanban-card" draggable="true" data-order-id="@order.Id" data-status="@status">
+                        <div class="flex items-center justify-between">
+                            <a href="/admin/orders/details/@order.Id" class="link-gold fw-600">#@order.OrderNumber</a>
+                            <span class="text-sm text-muted">@order.CreatedAt.ToString("dd/MM")</span>
+                        </div>
+                        <div class="text-sm mt-1">@order.CustomerName</div>
+                        <div class="text-sm text-muted">@order.CustomerPhone</div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="fw-600">@order.TotalAmount.ToVnd()</span>
+                            <span class="text-sm text-muted">@order.ItemCount SP</span>
+                        </div>
+                    </div>
+                }
+                @if (orders.Count == 0)
+                {
+                    <div class="kanban-empty">Không có đơn</div>
+                }
+            </div>
+        </div>
+    }
+</div>

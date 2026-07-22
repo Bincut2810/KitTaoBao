@@ -1,0 +1,35 @@
+@page "/faq"
+@model KitTaoBao.Web.Pages.Faq.IndexModel
+
+<section class="section" style="padding-top:6.5rem;">
+    <div class="container" style="max-width:760px;">
+        <div class="text-center">
+            <span class="eyebrow">Hỗ trợ</span>
+            <h1 class="display-2">Câu hỏi thường gặp</h1>
+            <p class="lead mt-2">Những thắc mắc phổ biến nhất về đặt hàng, thanh toán và vận chuyển tại KitTaoBao.</p>
+        </div>
+
+        <div class="mt-6">
+            @if (Model.Faqs.Count == 0)
+            {
+                <div class="empty-state">Chưa có câu hỏi nào được đăng.</div>
+            }
+            else
+            {
+                @foreach (var faq in Model.Faqs)
+                {
+                    <details class="accordion-item">
+                        <summary>@faq.Question</summary>
+                        <div class="accordion-body">@faq.Answer</div>
+                    </details>
+                }
+            }
+        </div>
+
+        <div class="card card-pad text-center mt-6">
+            <h3 class="display-3">Vẫn còn thắc mắc?</h3>
+            <p class="text-muted mt-2">Đội ngũ KitTaoBao luôn sẵn sàng hỗ trợ bạn qua Zalo, Messenger hoặc form liên hệ.</p>
+            <a href="/contact" class="btn btn-gold mt-3">Liên hệ với chúng tôi</a>
+        </div>
+    </div>
+</section>

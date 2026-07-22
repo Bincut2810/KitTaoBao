@@ -1,0 +1,43 @@
+@page
+@model KitTaoBao.Web.Areas.Admin.Pages.Faqs.CreateModel
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Nội dung</span>
+        <h2 class="display-3">Thêm câu hỏi mới</h2>
+    </div>
+    <a href="/admin/faqs" class="btn btn-ghost btn-sm">← Quay lại danh sách</a>
+</div>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger mb-4">
+        <span>⚠️</span>
+        <div>
+            @foreach (var error in Model.Errors)
+            {
+                <div>@error</div>
+            }
+        </div>
+    </div>
+}
+
+<form method="post" class="card card-pad" style="max-width:720px;">
+    <div class="field">
+        <label>Câu hỏi <span class="required">*</span></label>
+        <input type="text" class="input" asp-for="Question" placeholder="Thời gian giao hàng là bao lâu?" />
+    </div>
+    <div class="field">
+        <label>Câu trả lời <span class="required">*</span></label>
+        <textarea class="textarea" asp-for="Answer" rows="4"></textarea>
+    </div>
+    <div class="field">
+        <label>Thứ tự hiển thị</label>
+        <input type="number" class="input" asp-for="SortOrder" />
+    </div>
+    <label class="flex items-center gap-2" style="cursor:pointer;">
+        <input type="checkbox" asp-for="IsActive" style="width:auto;" />
+        Hiển thị câu hỏi này trên website
+    </label>
+    <button type="submit" class="btn btn-gold btn-block mt-4">Thêm câu hỏi</button>
+</form>

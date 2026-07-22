@@ -1,0 +1,38 @@
+@page "/categories"
+@model KitTaoBao.Web.Pages.Categories.IndexModel
+@{
+    ViewData["Title"] = "Danh mục sản phẩm";
+}
+
+<section class="section" style="padding-top:6.5rem;">
+    <div class="container">
+        <div class="section-title-row">
+            <div>
+                <span class="eyebrow">Danh mục</span>
+                <h1 class="display-2">Khám phá theo danh mục</h1>
+            </div>
+        </div>
+
+        @if (Model.Categories.Count == 0)
+        {
+            <div class="empty-state"><p>Chưa có danh mục nào.</p></div>
+        }
+        else
+        {
+            <div class="grid grid-3">
+                @foreach (var category in Model.Categories)
+                {
+                    <a href="/products?categoryId=@category.Id" class="card card-hover" style="overflow:hidden;">
+                        <div class="product-media" style="aspect-ratio:16/10;">
+                            <img src="@(category.ImageUrl ?? "https://picsum.photos/seed/" + category.Slug + "/700/450")" alt="@category.Name" loading="lazy" />
+                        </div>
+                        <div class="product-body">
+                            <div class="product-name" style="font-size:1.2rem;">@category.Name</div>
+                            <span class="text-sm text-muted">@category.ProductCount sản phẩm</span>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,36 @@
+# HTTP-only reverse proxy for local / VPS without TLS termination at nginx.
+# Rename or include instead of kittaobao.conf when HTTPS is handled elsewhere (Cloudflare, Coolify, Railway).
+
+upstream kittaobao_web {
+    server web:8080;
+    keepalive 32;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name _;
+
+    client_max_body_size 20M;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location /health {
+        proxy_pass http://kittaobao_web;
+        proxy_http_version 1.1;
+        access_log off;
+    }
+
+    location / {
+        proxy_pass http://kittaobao_web;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        proxy_read_timeout 120s;
+    }
+}

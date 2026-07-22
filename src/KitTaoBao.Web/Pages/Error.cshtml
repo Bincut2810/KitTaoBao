@@ -1,0 +1,23 @@
+﻿@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Đã có lỗi xảy ra";
+}
+
+<section class="section" style="padding-top:8rem; min-height:60vh; display:flex; align-items:center;">
+    <div class="container text-center">
+        <div class="display-1 text-gold" style="font-size:clamp(3rem,10vw,6rem); line-height:1;">Oops</div>
+        <h1 class="display-2 mt-3">Đã có lỗi xảy ra</h1>
+        <p class="lead mt-2" style="max-width:520px; margin:0 auto;">
+            Xin lỗi vì sự bất tiện này. Đội ngũ kỹ thuật của KitTaoBao đã được thông báo và sẽ xử lý sớm nhất.
+        </p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="text-muted text-sm mt-3">Mã yêu cầu: <code>@Model.RequestId</code></p>
+        }
+        <div class="flex items-center justify-center gap-3 mt-6 flex-wrap">
+            <a href="/" class="btn btn-gold">Về trang chủ</a>
+            <a href="/contact" class="btn btn-outline">Liên hệ hỗ trợ</a>
+        </div>
+    </div>
+</section>

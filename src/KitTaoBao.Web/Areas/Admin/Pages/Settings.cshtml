@@ -1,0 +1,163 @@
+@page "/admin/settings"
+@model KitTaoBao.Web.Areas.Admin.Pages.SettingsModel
+@{
+    ViewData["Title"] = "Cài đặt";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="display-2">Cài đặt hệ thống</h1>
+        <p class="text-muted">Quản lý cài đặt chung, mạng xã hội, SEO và bảo trì.</p>
+    </div>
+</div>
+
+<div data-tabs>
+    <div class="tabs">
+        <button type="button" class="tab-btn" data-tab-btn="general">Chung</button>
+        <button type="button" class="tab-btn" data-tab-btn="social">Mạng xã hội</button>
+        <button type="button" class="tab-btn" data-tab-btn="seo">SEO</button>
+        <button type="button" class="tab-btn" data-tab-btn="bank">Ngân hàng</button>
+        <button type="button" class="tab-btn" data-tab-btn="analytics">Analytics</button>
+        <button type="button" class="tab-btn" data-tab-btn="maintenance">Bảo trì</button>
+    </div>
+
+    <div class="tab-panel" data-tab-panel="general">
+        <form method="post" asp-page-handler="SaveGeneral" class="card card-pad">
+            <div class="grid grid-2">
+                <div class="field">
+                    <label>Tên website</label>
+                    <input type="text" class="input" name="siteName" value="@Model.Setting(KitTaoBao.Domain.Constants.AppConstants.SystemSettingKeys.SiteName, "KitTaoBao")" />
+                </div>
+                <div class="field">
+                    <label>Mô tả website</label>
+                    <input type="text" class="input" name="siteDescription" value="@Model.Setting(KitTaoBao.Domain.Constants.AppConstants.SystemSettingKeys.SiteDescription)" />
+                </div>
+            </div>
+            <div class="grid grid-2">
+                <div class="field">
+                    <label>Email liên hệ</label>
+                    <input type="email" class="input" name="contactEmail" value="@Model.Setting(KitTaoBao.Domain.Constants.AppConstants.SystemSettingKeys.ContactEmail, "hello@kittaobao.com")" />
+                </div>
+                <div class="field">
+                    <label>SĐT liên hệ</label>
+                    <input type="tel" class="input" name="contactPhone" value="@Model.Setting(KitTaoBao.Domain.Constants.AppConstants.SystemSettingKeys.ContactPhone, "0901234567")" />
+                </div>
+            </div>
+            <div class="field">
+                <label>Nội dung thanh thông báo</label>
+                <input type="text" class="input" name="announcementText" value="@Model.Setting("announcement.text", "Đặt cọc 50% · Giao hàng toàn quốc · Hỗ trợ Zalo 24/7")" />
+            </div>
+            <div class="checkbox-row mb-4">
+                <input type="checkbox" id="announcementEnabled" name="announcementEnabled" value="true" checked="@(Model.Setting("announcement.enabled", "true") == "true")" />
+                <label for="announcementEnabled" style="text-transform:none;font-weight:400;">Hiện thanh thông báo</label>
+            </div>
+            <div class="grid grid-2">
+                <div class="field">
+                    <label>Tỷ lệ đặt cọc (%)</label>
+                    <input type="number" step="1" min="0" max="100" class="input" name="depositPercentage" value="@Model.Setting(KitTaoBao.Domain.Constants.AppConstants.SystemSettingKeys.DepositPercentage, "50")" />
+                </div>
+                <div class="field">
+                    <label>Phí vận chuyển / kg (VNĐ)</label>
+                    <input type="number" step="1000" min="0" class="input" name="shippingFeePerKg" value="@Model.Setting(KitTaoBao.Domain.Constants.AppConstants.SystemSettingKeys.ShippingFeePerKg, "50000")" />
+                </div>
+            </div>
+            <div class="field">
+                <label>Tỉ giá CNY → VNĐ (tham khảo báo giá)</label>
+                <input type="number" step="0.01" min="0" class="input" name="exchangeRateCnyVnd" value="@Model.Setting("pricing.exchange-rate-cny-vnd", "3600")" />
+            </div>
+            <button type="submit" class="btn btn-gold">Lưu cài đặt chung</button>
+        </form>
+    </div>
+
+    <div class="tab-panel" data-tab-panel="social">
+        <form method="post" asp-page-handler="SaveSocial" class="card card-pad">
+            <div class="field">
+                <label>Link Zalo</label>
+                <input type="url" class="input" name="zalo" value="@Model.Setting("social.zalo", "https://zalo.me/")" />
+            </div>
+            <div class="field">
+                <label>Link Messenger</label>
+                <input type="url" class="input" name="messenger" value="@Model.Setting("social.messenger", "https://m.me/")" />
+            </div>
+            <div class="field">
+                <label>Link Facebook</label>
+                <input type="url" class="input" name="facebook" value="@Model.Setting("social.facebook", "https://facebook.com/")" />
+            </div>
+            <button type="submit" class="btn btn-gold">Lưu liên kết</button>
+        </form>
+    </div>
+
+    <div class="tab-panel" data-tab-panel="seo">
+        <div class="card card-pad">
+            @foreach (var (key, label) in KitTaoBao.Web.Areas.Admin.Pages.SettingsModel.SeoPageKeys)
+            {
+                var seo = Model.SeoSettings.FirstOrDefault(s => s.PageKey == key);
+                <form method="post" asp-page-handler="SaveSeo" class="mb-4" style="border-bottom:1px solid var(--color-line-soft);padding-bottom:1.5rem;">
+                    <input type="hidden" name="pageKey" value="@key" />
+                    <h4 class="fw-600 mb-3">@label <span class="text-muted text-sm">(@key)</span></h4>
+                    <div class="field">
+                        <label>Meta Title</label>
+                        <input type="text" class="input" name="metaTitle" value="@seo?.MetaTitle" required />
+                    </div>
+                    <div class="field">
+                        <label>Meta Description</label>
+                        <textarea class="textarea" name="metaDescription">@seo?.MetaDescription</textarea>
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="field">
+                            <label>Canonical URL</label>
+                            <input type="text" class="input" name="canonicalUrl" value="@seo?.CanonicalUrl" />
+                        </div>
+                        <div class="field">
+                            <label>OG Image</label>
+                            <input type="text" class="input" name="ogImage" value="@seo?.OgImage" />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Keywords</label>
+                        <input type="text" class="input" name="keywords" value="@seo?.Keywords" />
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-outline">Lưu SEO "@label"</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="tab-panel" data-tab-panel="bank">
+        <div class="card card-pad">
+            <p class="form-hint mb-3">Thông tin ngân hàng được cấu hình cố định trong hệ thống, dùng để tạo mã VietQR cho mọi đơn hàng.</p>
+            <div class="detail-row"><span>Ngân hàng</span><span class="fw-600">@KitTaoBao.Domain.Constants.AppConstants.BankName</span></div>
+            <div class="detail-row"><span>Số tài khoản</span><span class="fw-600">@KitTaoBao.Domain.Constants.AppConstants.BankAccountNumber</span></div>
+            <div class="detail-row"><span>Tên tài khoản</span><span class="fw-600">@KitTaoBao.Domain.Constants.AppConstants.BankAccountName</span></div>
+        </div>
+    </div>
+
+    <div class="tab-panel" data-tab-panel="analytics">
+        <form method="post" asp-page-handler="SaveAnalytics" class="card card-pad">
+            <p class="form-hint mb-3">Gắn mã theo dõi để đo lường lưu lượng truy cập và hiệu quả quảng cáo trên website khách hàng.</p>
+            <div class="field">
+                <label>Google Analytics Measurement ID</label>
+                <input type="text" class="input" name="googleAnalyticsId" placeholder="G-XXXXXXXXXX" value="@Model.Setting("analytics.google-analytics-id")" />
+            </div>
+            <div class="field">
+                <label>Facebook Pixel ID</label>
+                <input type="text" class="input" name="facebookPixelId" placeholder="000000000000000" value="@Model.Setting("analytics.facebook-pixel-id")" />
+            </div>
+            <button type="submit" class="btn btn-gold">Lưu cài đặt Analytics</button>
+        </form>
+    </div>
+
+    <div class="tab-panel" data-tab-panel="maintenance">
+        <div class="card card-pad">
+            <h4 class="fw-600 mb-2">Chế độ bảo trì</h4>
+            <p class="text-muted text-sm mb-3">Khi bật, khách hàng sẽ không thể truy cập website (trừ trang quản trị).</p>
+            <form method="post" asp-page-handler="ToggleMaintenance">
+                @{ var maintenanceOn = Model.Setting("site.maintenance_mode", "false") == "true"; }
+                <input type="hidden" name="enabled" value="@(!maintenanceOn)" />
+                <button type="submit" class="btn @(maintenanceOn ? "btn-danger" : "btn-gold")">
+                    @(maintenanceOn ? "Tắt chế độ bảo trì" : "Bật chế độ bảo trì")
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

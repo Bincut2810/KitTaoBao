@@ -1,0 +1,71 @@
+@page "/contact"
+@model KitTaoBao.Web.Pages.Contact.IndexModel
+
+<section class="section" style="padding-top:6.5rem;">
+    <div class="container">
+        <div class="text-center">
+            <span class="eyebrow">Kết nối</span>
+            <h1 class="display-2">Liên hệ với KitTaoBao</h1>
+            <p class="lead mt-2" style="max-width:640px; margin:0 auto;">Có câu hỏi về sản phẩm, đơn hàng hay chính sách? Gửi tin nhắn cho chúng tôi, đội ngũ KitTaoBao sẽ phản hồi trong thời gian sớm nhất.</p>
+        </div>
+
+        <div class="grid grid-2 mt-6" style="gap:2.5rem; align-items:flex-start;">
+            <div class="card card-pad">
+                @if (Model.Submitted)
+                {
+                    <div class="alert alert-success mb-4"><span>✓</span><span>Cảm ơn bạn! Tin nhắn của bạn đã được gửi thành công. Chúng tôi sẽ phản hồi sớm nhất có thể.</span></div>
+                }
+                @if (Model.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger mb-4">
+                        <span>⚠️</span>
+                        <div>
+                            @foreach (var error in Model.Errors)
+                            {
+                                <div>@error</div>
+                            }
+                        </div>
+                    </div>
+                }
+                <form method="post">
+                    <div class="grid grid-2">
+                        <div class="field">
+                            <label>Họ và tên <span class="required">*</span></label>
+                            <input type="text" class="input" asp-for="Name" placeholder="Nguyễn Văn A" />
+                        </div>
+                        <div class="field">
+                            <label>Số điện thoại</label>
+                            <input type="tel" class="input" asp-for="Phone" placeholder="09xxxxxxxx" />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Email <span class="required">*</span></label>
+                        <input type="email" class="input" asp-for="Email" placeholder="ban@email.com" />
+                    </div>
+                    <div class="field">
+                        <label>Chủ đề <span class="required">*</span></label>
+                        <input type="text" class="input" asp-for="Subject" placeholder="Hỏi về sản phẩm, đơn hàng..." />
+                    </div>
+                    <div class="field">
+                        <label>Nội dung <span class="required">*</span></label>
+                        <textarea class="textarea" asp-for="Message" rows="5" placeholder="Nội dung tin nhắn của bạn..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-gold btn-block">Gửi tin nhắn</button>
+                </form>
+            </div>
+
+            <div class="card card-pad">
+                <h3 class="display-3 mb-3">Thông tin liên hệ</h3>
+                <div class="detail-row"><span>Hotline</span><span class="fw-600">@Model.ContactPhone</span></div>
+                <div class="detail-row"><span>Email</span><span class="fw-600">@Model.ContactEmail</span></div>
+                <div class="detail-row"><span>Giờ làm việc</span><span class="fw-600">8:00 – 21:00, cả tuần</span></div>
+                <div class="divider-gold"></div>
+                <p class="text-muted">Kênh phản hồi nhanh nhất là Zalo và Messenger — đội ngũ KitTaoBao trực tuyến gần như 24/7 để hỗ trợ bạn.</p>
+                <div class="flex gap-3 mt-3">
+                    <a href="/faq" class="btn btn-outline btn-sm">Xem FAQ</a>
+                    <a href="/track" class="btn btn-outline btn-sm">Tra cứu đơn hàng</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

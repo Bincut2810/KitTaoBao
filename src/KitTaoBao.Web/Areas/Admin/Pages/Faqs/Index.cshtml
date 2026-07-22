@@ -1,0 +1,51 @@
+@page
+@model KitTaoBao.Web.Areas.Admin.Pages.Faqs.IndexModel
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Nội dung</span>
+        <h2 class="display-3">Câu hỏi thường gặp</h2>
+    </div>
+    <a href="/admin/faqs/create" class="btn btn-gold btn-sm">+ Thêm câu hỏi</a>
+</div>
+
+@if (Model.Faqs.Count == 0)
+{
+    <div class="empty-state">Chưa có câu hỏi nào.</div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Câu hỏi</th>
+                    <th>Thứ tự</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var faq in Model.Faqs)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-600">@faq.Question</div>
+                            <div class="text-sm text-muted" style="max-width:520px;">@(faq.Answer.Length > 120 ? faq.Answer[..120] + "…" : faq.Answer)</div>
+                        </td>
+                        <td>@faq.SortOrder</td>
+                        <td><span class="badge @(faq.IsActive ? "badge-success" : "badge-danger")">@(faq.IsActive ? "Hiển thị" : "Đã ẩn")</span></td>
+                        <td class="text-right">
+                            <div class="flex items-center gap-2 justify-end">
+                                <a href="/admin/faqs/edit/@faq.Id" class="btn btn-ghost btn-sm">Sửa</a>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@faq.Id" data-confirm="Xóa câu hỏi này?">
+                                    <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--color-danger);">Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
